@@ -2,7 +2,6 @@
 
 <div align="center">
 
-![GenesiS Logo](public/icon.svg)
 
 **Uma demonstração técnica de arquitetura moderna React com Next.js App Router, React 19, Server Components e Suspense Streaming**
 
