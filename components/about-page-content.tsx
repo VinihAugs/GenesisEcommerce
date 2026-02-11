@@ -36,10 +36,10 @@ async function FeaturedProducts() {
         pt: "Cada seção é envolvida em <Suspense>, permitindo carregamento independente. Queries lentas não bloqueiam as rápidas - a página é transmitida progressivamente.",
       },
       code: `<Suspense fallback={<Skeleton />}>
-  <FeaturedProducts /> {/* 2s delay */}
+  <FeaturedProducts />
 </Suspense>
 <Suspense fallback={<Skeleton />}>
-  <Categories /> {/* 1.5s delay */}
+  <Categories />
 </Suspense>`,
     },
     {
@@ -102,17 +102,13 @@ async function addToCart(productId: string) {
         en: "App Router caches rendered routes. After first visit, navigation between pages is instant - the framework serves from cache.",
         pt: "App Router cacheia rotas renderizadas. Após a primeira visita, navegação entre páginas é instantânea - o framework serve do cache.",
       },
-      code: `// Next.js automatically caches:
-// - Static routes
-// - Dynamic routes after first visit
-// - API responses with proper headers`,
+      code: `Next.js automatically caches static routes, dynamic routes after first visit, and API responses with proper headers`,
     },
   ]
 
   return (
     <div className="min-h-screen py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Hero */}
         <div className="text-center mb-16 space-y-6">
           <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-sm text-primary">
             <Code className="h-4 w-4" />
@@ -126,7 +122,6 @@ async function addToCart(productId: string) {
           <p className="max-w-2xl mx-auto text-lg text-muted-foreground text-pretty">{t("about.description")}</p>
         </div>
 
-        {/* Architecture Features */}
         <div className="space-y-8">
           {architectureFeatures.map((feature, index) => (
             <div
@@ -157,7 +152,6 @@ async function addToCart(productId: string) {
           ))}
         </div>
 
-        {/* CTA */}
         <div className="mt-16 text-center">
           <div className="bg-card rounded-2xl border border-border p-8 space-y-6">
             <h2 className="text-2xl font-bold">{t("about.cta.title")}</h2>

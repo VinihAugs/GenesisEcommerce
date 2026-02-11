@@ -14,7 +14,6 @@ type ProductPageProps = {
   params: Promise<{ id: string }>
 }
 
-// Related products component with artificial delay
 async function RelatedProducts({ category, excludeId }: { category: string; excludeId: string }) {
   const products = await getRelatedProducts(category, excludeId)
 
@@ -41,7 +40,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
     <div className="min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ProductDetailContent product={product}>
-          {/* Related Products with Suspense */}
           <section className="mt-20">
             <Suspense fallback={<ProductsSkeleton count={4} />}>
               <RelatedProducts category={product.category} excludeId={product.id} />

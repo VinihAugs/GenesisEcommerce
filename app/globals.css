@@ -120,7 +120,6 @@
   }
 }
 
-/* Custom animations for futuristic effects */
 @keyframes shimmer {
   0% {
     background-position: -200% 0;

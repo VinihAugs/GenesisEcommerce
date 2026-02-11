@@ -78,7 +78,6 @@ export const uiDocs: DevDocCategory = {
       },
       codeExample: `const { t, locale, setLocale } = useI18n()
 
-// Usage
 <h1>{t('hero.title')}</h1>
 <button onClick={() => setLocale('pt')}>
   PT

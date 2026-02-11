@@ -26,7 +26,6 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
 
   return (
     <>
-      {/* Breadcrumb */}
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-8"
@@ -35,9 +34,7 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
         {t("btn.backToHome")}
       </Link>
 
-      {/* Product Detail */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-        {/* Image */}
         <div className="relative">
           <div className="aspect-square rounded-2xl overflow-hidden border border-border bg-card">
             <Image
@@ -48,11 +45,9 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
               priority
             />
           </div>
-          {/* Favorite */}
           <div className="absolute top-4 right-4">
             <FavoriteButton productId={product.id} />
           </div>
-          {/* Stock badge */}
           {product.stock < 10 && (
             <div className="absolute top-4 left-4 bg-accent text-accent-foreground text-sm font-bold px-3 py-1 rounded-full">
               {locale === "en" ? `Only ${product.stock} left!` : `Apenas ${product.stock} restantes!`}
@@ -60,14 +55,12 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
           )}
         </div>
 
-        {/* Info */}
         <div className="space-y-6">
           <div>
             <p className="text-primary font-medium mb-2">{productCategory}</p>
             <h1 className="text-4xl font-bold glow-text">{productName}</h1>
           </div>
 
-          {/* Rating */}
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -83,16 +76,13 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
             </span>
           </div>
 
-          {/* Price */}
           <div className="py-4 border-y border-border">
             <span className="text-5xl font-bold">{formattedPrice}</span>
             <p className="text-sm text-muted-foreground mt-1">{freeShippingText}</p>
           </div>
 
-          {/* Description */}
           <p className="text-muted-foreground text-lg leading-relaxed">{productDescription}</p>
 
-          {/* Add to Cart - Server Action */}
           <div className="flex gap-4">
             <AddToCartButton product={product} variant="default" />
             <div className="text-xs font-mono text-muted-foreground bg-muted px-3 py-2 rounded-lg flex items-center">
@@ -100,7 +90,6 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
             </div>
           </div>
 
-          {/* Features */}
           <div className="grid grid-cols-2 gap-4 pt-6">
             <div className="flex items-center gap-3 text-sm">
               <div className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -144,7 +133,6 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
         </div>
       </div>
 
-      {/* Related Products Section Header */}
       <div className="mt-20 flex items-center justify-between mb-8">
         <div>
           <h2 className="text-2xl font-bold">{t("products.related")}</h2>

@@ -47,7 +47,6 @@ export default function CartPage() {
   return (
     <div className="min-h-screen py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
             <Link
@@ -74,7 +73,6 @@ export default function CartPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Cart Items */}
           <div className="lg:col-span-2 space-y-4">
             {items.map((item) => {
               const itemName = getLocalizedText(item.name)
@@ -86,7 +84,6 @@ export default function CartPage() {
                   key={item.id}
                   className="flex gap-4 bg-card rounded-xl border border-border p-4 hover:border-primary/30 transition-colors"
                 >
-                  {/* Image */}
                   <Link
                     href={`/products/${item.id}`}
                     className="relative w-24 h-24 rounded-lg overflow-hidden flex-shrink-0"
@@ -94,14 +91,12 @@ export default function CartPage() {
                     <Image src={item.image || "/placeholder.svg"} alt={itemName} fill className="object-cover" />
                   </Link>
 
-                  {/* Info */}
                   <div className="flex-1 min-w-0">
                     <Link href={`/products/${item.id}`}>
                       <h3 className="font-semibold hover:text-primary transition-colors truncate">{itemName}</h3>
                     </Link>
                     <p className="text-lg font-bold mt-1">{formatCartPrice(item.price, item.priceBRL)}</p>
 
-                    {/* Quantity Controls */}
                     <div className="flex items-center gap-3 mt-3">
                       <div className="flex items-center gap-2 bg-muted rounded-lg p-1">
                         <Button
@@ -133,7 +128,6 @@ export default function CartPage() {
                     </div>
                   </div>
 
-                  {/* Subtotal */}
                   <div className="text-right">
                     <p className="text-sm text-muted-foreground">{t("cart.subtotal")}</p>
                     <p className="text-xl font-bold">
@@ -147,7 +141,6 @@ export default function CartPage() {
             })}
           </div>
 
-          {/* Order Summary */}
           <div className="lg:col-span-1">
             <div className="bg-card rounded-xl border border-border p-6 sticky top-24">
               <h2 className="text-xl font-bold mb-6">{locale === "en" ? "Order Summary" : "Resumo do Pedido"}</h2>
@@ -191,7 +184,6 @@ export default function CartPage() {
 
               <p className="text-xs text-muted-foreground text-center mt-4">{t("cart.demo")}</p>
 
-              {/* Tech note */}
               <div className="mt-6 p-3 bg-muted/50 rounded-lg">
                 <p className="text-xs font-mono text-muted-foreground">{t("cart.techNote")}</p>
               </div>

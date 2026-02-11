@@ -20,10 +20,8 @@ export default function ProductsPage() {
   return (
     <div className="min-h-screen py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
         <ProductsPageHeader />
 
-        {/* Products Grid with Suspense */}
         <div className="flex items-center justify-end mb-6">
           <div className="text-xs font-mono text-muted-foreground bg-muted px-3 py-1 rounded-full">RSC + 1s delay</div>
         </div>

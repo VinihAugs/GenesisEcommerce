@@ -1,0 +1,16 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      @media (prefers-color-scheme: light) {
+        .bg { fill: #0a0a0a; }
+        .icon { fill: #00d9ff; }
+      }
+      @media (prefers-color-scheme: dark) {
+        .bg { fill: #0a0a0a; }
+        .icon { fill: #00d9ff; }
+      }
+    </style>
+  </defs>
+  <rect class="bg" width="32" height="32" rx="8" />
+  <path class="icon" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#00d9ff" transform="translate(6, 6)"/>
+</svg>

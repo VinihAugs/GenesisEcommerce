@@ -24,7 +24,6 @@ export const stateDocs: DevDocCategory = {
       },
       codeExample: `'use server'
 export async function addToCart(productId: string) {
-  // This runs on the server!
   await db.insert('cart_items', { productId })
   revalidatePath('/')
   return { success: true }
@@ -77,10 +76,9 @@ export async function addToCart(productId: string) {
         en: "I chose Context over Redux/Zustand because the cart state is simple and doesn't need middleware or devtools. For a real app, I'd add persistence to localStorage and eventually sync with a database via Server Actions. The current implementation is intentionally simple to focus on the RSC patterns.",
         pt: "Escolhi Context em vez de Redux/Zustand porque o estado do carrinho é simples e não precisa de middleware ou devtools. Para um app real, eu adicionaria persistência em localStorage e eventualmente sincronizaria com um banco via Server Actions. A implementação atual é intencionalmente simples para focar nos padrões RSC.",
       },
-      codeExample: `// Layout wraps everything in CartProvider
-<CartProvider>
-  <Header /> {/* Can access cart count */}
-  {children} {/* Mix of Server/Client */}
+      codeExample: `<CartProvider>
+  <Header />
+  {children}
 </CartProvider>`,
       techTags: ["Context API", "useReducer", "Client Components"],
     },

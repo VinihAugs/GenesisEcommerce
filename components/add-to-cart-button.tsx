@@ -53,10 +53,8 @@ export function AddToCartButton({ product, variant = "default", className }: Add
   const { getLocalizedText } = useI18n()
 
   async function handleAddToCart() {
-    // Call server action for demonstration
     const result = await addToCartAction(product.id, getLocalizedText(product.name))
 
-    // Also update client state
     if (result.success) {
       addItem({
         id: product.id,

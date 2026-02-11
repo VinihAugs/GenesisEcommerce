@@ -22,8 +22,7 @@ export const architectureDocs: DevDocCategory = {
         en: "I chose RSC over traditional getServerSideProps because RSC allows component-level data fetching with automatic deduplication. The trade-off is that these components can't use hooks like useState or useEffect - but that's actually a benefit here since they're purely presentational.",
         pt: "Escolhi RSC em vez do tradicional getServerSideProps porque RSC permite busca de dados a nível de componente com deduplicação automática. O trade-off é que esses componentes não podem usar hooks como useState ou useEffect - mas isso é um benefício aqui já que são puramente de apresentação.",
       },
-      codeExample: `// This runs entirely on the server - no client JS!
-async function FeaturedProducts() {
+      codeExample: `async function FeaturedProducts() {
   const products = await getFeaturedProducts()
   return <ProductGrid products={products} />
 }`,
@@ -47,13 +46,12 @@ async function FeaturedProducts() {
         en: "I could have used a single Suspense boundary for the entire page - simpler code but worse UX. The multiple boundaries approach requires more thought about loading states but delivers a progressively-loading experience that feels much faster.",
         pt: "Eu poderia ter usado um único Suspense boundary para a página inteira - código mais simples, mas UX pior. A abordagem de múltiplos boundaries requer mais pensamento sobre estados de loading, mas entrega uma experiência de carregamento progressivo que parece muito mais rápida.",
       },
-      codeExample: `// Each section has its own boundary
-<Suspense fallback={<ProductsSkeleton />}>
-  <FeaturedProducts /> {/* 2s */}
+      codeExample: `<Suspense fallback={<ProductsSkeleton />}>
+  <FeaturedProducts />
 </Suspense>
 
 <Suspense fallback={<CategoriesSkeleton />}>
-  <Categories /> {/* 1.5s */}
+  <Categories />
 </Suspense>`,
       techTags: ["Suspense", "Streaming SSR", "UX"],
     },

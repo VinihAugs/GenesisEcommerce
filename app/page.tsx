@@ -11,13 +11,10 @@ import { HomeSectionHeader } from "@/components/home/section-header"
 export default function HomePage() {
   return (
     <div className="min-h-screen">
-      {/* Hero loads instantly - no data fetching */}
       <HeroSection />
 
-      {/* Tech showcase badge - also instant */}
       <TechShowcase />
 
-      {/* Featured Products - wrapped in Suspense with 2s delay */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <HomeSectionHeader
           titleKey="products.featured"
@@ -29,7 +26,6 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      {/* Categories - wrapped in Suspense with 1.5s delay */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto bg-card/30">
         <HomeSectionHeader
           titleKey="products.categories"
@@ -41,7 +37,6 @@ export default function HomePage() {
         </Suspense>
       </section>
 
-      {/* Recommended Products - wrapped in Suspense with 3s delay */}
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <HomeSectionHeader
           titleKey="products.recommended"

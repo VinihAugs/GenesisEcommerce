@@ -8,13 +8,11 @@ export type Translations = {
 }
 
 export const translations: Translations = {
-  // Header
   "nav.home": { en: "Home", pt: "Início" },
   "nav.products": { en: "Products", pt: "Produtos" },
   "nav.about": { en: "Architecture", pt: "Arquitetura" },
   "nav.devMode": { en: "Dev Mode", pt: "Bastidores" },
 
-  // Hero
   "hero.badge": { en: "React 19 + Next.js App Router Showcase", pt: "Demonstração React 19 + Next.js App Router" },
   "hero.title1": { en: "The Future of", pt: "O Futuro da" },
   "hero.title2": { en: "Technology", pt: "Tecnologia" },
@@ -26,7 +24,6 @@ export const translations: Translations = {
   "hero.cta.explore": { en: "Explore Products", pt: "Explorar Produtos" },
   "hero.cta.architecture": { en: "View Architecture", pt: "Ver Arquitetura" },
 
-  // Tech Showcase
   "tech.serverComponents": { en: "Server Components", pt: "Server Components" },
   "tech.serverComponents.desc": {
     en: "Data fetched on the server, HTML streamed to client",
@@ -42,7 +39,6 @@ export const translations: Translations = {
   "tech.latency": { en: "Artificial Latency", pt: "Latência Artificial" },
   "tech.latency.desc": { en: "Intentional delays to showcase streaming", pt: "Delays intencionais para demonstrar streaming" },
 
-  // Products
   "products.featured": { en: "Featured Products", pt: "Produtos em Destaque" },
   "products.featured.desc": { en: "Our most advanced technology", pt: "Nossa tecnologia mais avançada" },
   "products.categories": { en: "Browse Categories", pt: "Explorar Categorias" },
@@ -58,7 +54,6 @@ export const translations: Translations = {
   "products.inStock": { en: "In Stock", pt: "Em Estoque" },
   "products.readyToShip": { en: "Ready to ship", pt: "Pronto para enviar" },
 
-  // Product Features
   "product.warranty": { en: "2 Year Warranty", pt: "2 Anos de Garantia" },
   "product.warranty.desc": { en: "Full coverage", pt: "Cobertura total" },
   "product.shipping": { en: "Free Shipping", pt: "Frete Grátis" },
@@ -67,7 +62,6 @@ export const translations: Translations = {
   "product.returns.desc": { en: "No questions asked", pt: "Sem perguntas" },
   "product.freeShipping": { en: "Free shipping on orders over $500", pt: "Frete grátis para pedidos acima de $500" },
 
-  // Cart
   "cart.title": { en: "Shopping Cart", pt: "Carrinho de compras" },
   "cart.empty": { en: "Your cart is empty", pt: "Seu carrinho está vazio" },
   "cart.empty.desc": {
@@ -89,12 +83,10 @@ export const translations: Translations = {
     pt: "Estado do carrinho gerenciado no cliente via React Context. Em produção, isso sincronizaria com um banco de dados via Server Actions.",
   },
 
-  // Buttons
   "btn.addToCart": { en: "Add to Cart", pt: "Adicionar ao carrinho" },
   "btn.adding": { en: "Adding...", pt: "Adicionando..." },
   "btn.backToHome": { en: "Back to Home", pt: "Voltar ao Início" },
 
-  // Footer
   "footer.description": {
     en: "A technical showcase demonstrating modern React architecture with RSC, Suspense, and Server Actions.",
     pt: "Uma demonstração técnica de arquitetura moderna React com RSC, Suspense e Server Actions.",
@@ -104,7 +96,6 @@ export const translations: Translations = {
   "footer.links": { en: "Links", pt: "Links" },
   "footer.disclaimer": { en: "Built to showcase modern React patterns. Not a real store.", pt: "Construído para demonstrar padrões modernos de React. Não é uma loja real." },
 
-  // About Page
   "about.badge": { en: "Technical Architecture Deep Dive", pt: "Mergulho Profundo na Arquitetura Técnica" },
   "about.title1": { en: "How This", pt: "Como Este" },
   "about.title2": { en: "Showcase Works", pt: "Showcase Funciona" },
@@ -119,7 +110,6 @@ export const translations: Translations = {
   },
   "about.cta.button": { en: "View Homepage Demo", pt: "Ver Demo da Homepage" },
 
-  // Dev Mode
   "devMode.title": { en: "Behind the Scenes", pt: "Bastidores" },
   "devMode.subtitle": {
     en: "Technical decisions and trade-offs explained",

@@ -12,9 +12,12 @@ const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "GenesiS | Futuristic E-Commerce Showcase",
+  title: "GenesiS Ecommerce",
   description: "A technical showcase demonstrating React Server Components, Suspense Streaming, and Server Actions",
-    generator: 'v0.app'
+  icons: {
+    icon: '/favicon.svg',
+    apple: '/apple-icon.png',
+  },
 }
 
 export default function RootLayout({
