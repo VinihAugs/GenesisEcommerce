@@ -16,7 +16,26 @@ Filtre por categoria, busque sem acentos e ordene pela tabela de preços ativa. 
 
 Selecione **Finalizar compra · Pix** e mantenha a aba aberta. Leia o QR com a câmera ou abra o link em outra aba. Quem tiver o link pode aprovar ou recusar a simulação por dez minutos. Com armazenamento compartilhado vale a primeira decisão. A recusa mantém o carrinho. A aprovação desconta as quantidades compradas e salva até 30 pedidos no navegador de origem, com entrega fictícia em cinco dias. Acesse **Meus pedidos** pelo ícone de pacote. O histórico usa localStorage, não tem valor de comprovante e não é sincronizado entre dispositivos.
 
-Para testar com celular físico, inicie a compra usando um endereço acessível aos dois aparelhos, fora de localhost. Sem Redis, a URL da demo inclui valor, idioma, identificador aleatório e prazo de validade. As decisões ficam em cada processo. Se a sincronização falhar, informe no checkout o código exibido no celular. Os códigos simulam a interação e não comprovam pagamento. Em múltiplas instâncias, inclusive na Vercel, configure juntas `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` apenas no servidor para compartilhar o estado temporário. O QR contém apenas uma URL da demo.
+#### Prazo e recuperação
+
+A API recalcula os preços pelos IDs e quantidades. A tela aberta consulta a decisão a cada dois segundos. Recarregar a aba recupera o carrinho e a sessão pendente. Depois de editar o carrinho, use **Retomar compra**. A compra mantém as quantidades originais. Acréscimos posteriores e itens removidos e adicionados novamente permanecem no carrinho. Fechar a aba original pode perder uma compra pendente mesmo com aprovação posterior pelo celular. O checkout de origem grava o histórico.
+
+| Modo | O que é compartilhado | Limite |
+| --- | --- | --- |
+| Portátil (padrão) | A URL assinada contém ID aleatório, prazo, tabela de preços e total. Todas as instâncias do mesmo build podem verificá-la. | A decisão fica no processo. Instâncias isoladas podem divergir. Se a atualização automática falhar, digite o código da demo exibido no celular. |
+| Redis REST | A URL contém um ID opaco. Uma operação Lua registra a primeira escolha e preserva o prazo original. | Requer uma base compartilhada. Configuração parcial ou indisponibilidade retorna HTTP 503. |
+
+Para testar com celular, use um endereço acessível pelos dois aparelhos. Qualquer pessoa com o link pode escolher o resultado da simulação. A assinatura HMAC e o código curto não autenticam uma pessoa nem comprovam pagamento.
+
+#### Configuração do servidor
+
+O uso local dispensa credenciais. Para que links portáteis sobrevivam a outro build, defina `PIX_SESSION_SECRET` com o mesmo segredo aleatório de alta entropia em todas as instâncias (mínimo de 32 caracteres). Na ausência dessa variável o compilador gera uma chave por build no servidor. Proteja os artefatos do servidor. Para compartilhar decisões, configure juntas `UPSTASH_REDIS_REST_URL` (HTTPS) e `UPSTASH_REDIS_REST_TOKEN`. Mantenha os valores no servidor, fora do Git e sem o prefixo `NEXT_PUBLIC_`.
+
+A API aceita JSON de até 4096 bytes. Cada processo limita o grupo de requisições do cliente a 40 escritas e 180 leituras por minuto. Fora da Vercel as requisições compartilham um contador local por operação. O Redis também limita escritas entre instâncias. Esses limites são adequados à demonstração e não substituem proteção de borda.
+
+[Carrinho](docs/cart-checkout.png) · [Checkout com QR](docs/pix-qr.png) · [Decisão no celular](docs/pix-mobile.png) · [Aprovação](docs/pix-approved.png) · [Pedidos](docs/orders.png)
+
+Capturas do build local de produção. A tela de celular usa viewport de 390 × 844 no Chromium. O QR e o código da demo são exemplos temporários.
 
 ## Arquitetura
 
@@ -29,11 +48,20 @@ flowchart LR
   UI -->|ID| Action
   Catalog --> Action -->|Product| Context --> UI
   Cookie --> RSC
+  Context -->|IDs + quantities| PixAPI
+  PixAPI -->|QR URL| Checkout
+  Phone -->|approve / deny| PixAPI
+  PixAPI -->|HMAC| Portable[Process memory]
+  PixAPI -->|Lua + TTL| Redis[(Optional Redis)]
+  Checkout -->|poll / demo code| PixAPI
+  Checkout -->|approved| Context
+  Context --> sessionStorage
+  Checkout -->|approved| localStorage --> Orders
 ```
 
 As rotas em `app/` consultam `lib/catalog/` no servidor. Limites de Suspense independentes permitem que as seções da home resolvam separadamente. O cache do React compartilha a busca entre metadados e detalhe na mesma requisição. A Server Action confere o ID e devolve o registro antes de o cliente alterar o estado. Essa requisição extra demonstra a fronteira e não persiste pedidos.
 
-Os controles interativos em `components/` usam Context. Carrinho e favoritos sobrevivem à navegação interna e são limpos ao recarregar. As regras puras ficam em `lib/domain.ts`, os testes em `tests/` e as imagens em `public/`.
+Os controles interativos em `components/` usam Context. O Context recupera IDs e quantidades do sessionStorage com o catálogo de exemplo. Os favoritos são limpos ao recarregar. As regras puras ficam em `lib/domain.ts`, os testes em `tests/` e as imagens em `public/`.
 
 ## Idioma e preços
 
@@ -61,10 +89,10 @@ pnpm e2e
 pnpm audit
 ```
 
-Os testes do Node cobrem preços, estado e catálogo. Playwright inicia a produção na porta 3147 e verifica fluxos e axe na home. Use `pnpm format` para Prettier. Para publicar, use hospedagem Next.js com Node, instalação congelada, `pnpm build` e `pnpm start`. Não são necessárias chaves externas.
+Os testes do Node cobrem preços, armazenamento, sessões, limites e erros do Redis. Playwright inicia a produção na porta 3147, decodifica o QR e executa axe na home e na compra. Use PIX_CAPTURE=1 para atualizar as capturas do checkout. Execute pnpm test:redis separadamente com as duas variáveis Redis exportadas para uma base de teste descartável. O teste grava chaves temporárias e é pulado sem credenciais. Use `pnpm format` para Prettier. Para publicar, use hospedagem Next.js com Node, instalação congelada, `pnpm build` e `pnpm start`. Não são necessárias chaves externas.
 
 ## Desempenho e limitações
 
-Uma execução local de produção mediu FCP da home em 212 ms (desktop) e 228 ms (viewport mobile). Defina `CAPTURE=1` ao executar `pnpm e2e` para substituir as capturas e imprimir os tempos. As condições de laboratório estão na auditoria.
+A auditoria anterior mediu FCP da home em 212 ms (desktop) e 228 ms (viewport mobile). Defina `CAPTURE=1` ao executar `pnpm e2e` para substituir as capturas e imprimir os tempos. As condições de laboratório estão na auditoria.
 
 Próximos passos incluem testes com leitores de tela, cobertura em WebKit e documentação da origem dos assets antes de reutilizá-los. O repositório não comprova direitos de redistribuição das imagens.
