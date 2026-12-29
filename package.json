@@ -13,7 +13,8 @@
     "format": "prettier --write --no-semi --print-width 110 app components lib tests *.mjs playwright.config.ts",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsx --test tests/domain.test.ts",
+    "test": "tsx --test tests/domain.test.ts tests/pix.test.ts",
+    "test:redis": "tsx --test tests/redis.integration.ts",
     "e2e": "playwright test"
   },
   "dependencies": {
