@@ -18,10 +18,10 @@ export function Header() {
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
             <div className="relative">
-              <Zap className="h-8 w-8 text-primary transition-all group-hover:scale-110" />
+              <Zap className="hidden min-[370px]:block h-8 w-8 text-primary transition-all group-hover:scale-110" />
               <div className="absolute inset-0 blur-lg bg-primary/50 opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
-            <span className="text-xl font-bold tracking-tight glow-text">
+            <span className="text-lg sm:text-xl font-bold tracking-tight glow-text">
               Gene<span className="text-primary">S</span>iS
             </span>
           </Link>
