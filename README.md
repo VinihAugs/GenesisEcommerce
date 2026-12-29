@@ -14,9 +14,9 @@ Filter by category, search without accents and sort the active price list. Share
 
 ### Simulated Pix checkout
 
-Choose **Checkout · Pix** and keep the tab open. Scan the QR with a camera or open the link in another tab. Anyone with the link can approve or deny this simulation for ten minutes. The first decision wins. Denial leaves the cart intact. Approval removes the purchased quantities and saves up to 30 orders on the originating browser with a simulated five-day delivery estimate. Open **My orders** via the package icon. History uses localStorage and is neither an authoritative receipt nor synchronized across devices.
+Choose **Checkout · Pix** and keep the tab open. Scan the QR with a camera or open the link in another tab. Anyone with the link can approve or deny this simulation for ten minutes. With shared storage the first decision wins. Denial leaves the cart intact. Approval removes the purchased quantities and saves up to 30 orders on the originating browser with a simulated five-day delivery estimate. Open **My orders** via the package icon. History uses localStorage and is neither an authoritative receipt nor synchronized across devices.
 
-For a physical phone, start the checkout from an address reachable by both devices, not localhost. The API validates the sample catalog and uses process memory by default. Restarts discard sessions. For multiple instances (including serverless deployments), configure server-only `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` together to share temporary state. Never expose these in client variables. The QR encodes a demo URL, never a bank transfer.
+For a physical phone, start the checkout from an address reachable by both devices, not localhost. Without Redis, the demo URL carries the amount, language, random identifier and deadline. Decisions are local to each process. If synchronization fails, enter the code from the phone in checkout. These simulation codes are not payment credentials or proof of payment. For multiple instances (including serverless deployments), configure server-only `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` together to share temporary state. Never expose these in client variables. The QR encodes a demo URL, never a bank transfer.
 
 ## Architecture
 
