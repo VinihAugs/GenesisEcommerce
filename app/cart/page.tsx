@@ -1,5 +1,6 @@
 "use client"
 
+import { CheckoutButton } from "@/components/checkout-button"
 import { money, totals } from "@/lib/domain"
 import Image from "next/image"
 import Link from "next/link"
@@ -169,11 +170,12 @@ export default function CartPage() {
                 <span className="text-2xl font-bold glow-text">{money(finalTotal, locale)}</span>
               </div>
 
+              <CheckoutButton />
               <p className="text-xs text-muted-foreground text-center mt-4">{t("cart.demo")}</p>
 
-              <div className="mt-6 p-3 bg-muted/50 rounded-lg">
-                <p className="text-xs font-mono text-muted-foreground">{t("cart.techNote")}</p>
-              </div>
+              <Link className="block text-center text-primary mt-4 underline" href="/orders">
+                {t("orders")}
+              </Link>
             </div>
           </div>
         </div>
