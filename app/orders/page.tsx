@@ -28,7 +28,7 @@ export default function Orders() {
         <p role="status">{t(raw === undefined ? "loading" : raw === null ? "saveError" : "emptyOrders")}</p>
       )}
       {orders.map((order) => (
-        <article key={order.id} className="rounded-xl border bg-card p-6 space-y-4">
+        <article key={order.id} className="rounded-xl border bg-card p-5 space-y-4 break-words">
           <h2 className="font-semibold text-primary">
             {t("approved")} · #{order.id.slice(0, 8)}
           </h2>

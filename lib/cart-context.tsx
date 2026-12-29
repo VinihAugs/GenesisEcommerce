@@ -1,36 +1,69 @@
 "use client"
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react"
-import { add, change, type Line } from "./domain"
+import { createContext, useContext, useCallback, useEffect, useReducer, type ReactNode } from "react"
+import { emptyCart, reduceCart, restore, type CartAction, type CartLine } from "./cart-state"
 import type { Product } from "./catalog/types"
+import type { Order } from "./orders"
+
+const key = "genesis.cart.v1"
 const Cart = createContext<{
-  settle: (bought: { id: string; quantity: number }[]) => void
-  items: Line[]
+  items: CartLine[]
+  ready: boolean
+  settle: (order: Order) => void
   updateQuantity: (id: string, delta: number) => void
   removeItem: (id: string) => void
   clearCart: () => void
 } | null>(null)
 const Add = createContext<((entry: Product) => void) | null>(null)
+type State = typeof emptyCart & { ready: boolean }
+function reducer(state: State, action: CartAction | { type: "restore"; raw: string | null }): State {
+  if (action.type === "restore") return state.ready ? state : { ...restore(action.raw), ready: true }
+  return { ...reduceCart(state, action), ready: true }
+}
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, set] = useState<Line[]>([])
-  const settle = useCallback(
-    (bought: { id: string; quantity: number }[]) =>
-      set((prev) =>
-        prev
-          .map((p) => ({ ...p, quantity: p.quantity - (bought.find((i) => i.id === p.id)?.quantity ?? 0) }))
-          .filter((p) => p.quantity > 0),
-      ),
+  const [state, dispatch] = useReducer(reducer, { ...emptyCart, ready: false })
+  useEffect(() => {
+    let raw = null
+    try {
+      raw = sessionStorage.getItem(key)
+    } catch {
+      /* Storage may be disabled. */
+    }
+    dispatch({ type: "restore", raw })
+  }, [])
+  useEffect(() => {
+    if (!state.ready) return
+    try {
+      sessionStorage.setItem(
+        key,
+        JSON.stringify({
+          items: state.items.map(({ id, row, quantity }) => ({ id, row, quantity })),
+          settled: state.settled,
+        }),
+      )
+    } catch {
+      /* Keep the in-memory cart. */
+    }
+  }, [state])
+  const settle = useCallback((order: Order) => dispatch({ type: "settle", order }), [])
+  const addItem = useCallback(
+    (product: Product) =>
+      dispatch({
+        type: "add",
+        product,
+        row: crypto.randomUUID?.() ?? String(performance.timeOrigin + performance.now()),
+      }),
     [],
   )
-  const addItem = useCallback((p: Product) => set((prev) => add(prev, p)), [])
   return (
     <Add.Provider value={addItem}>
       <Cart.Provider
         value={{
-          items,
+          items: state.items,
+          ready: state.ready,
           settle,
-          updateQuantity: (id, d) => set((prev) => change(prev, id, d)),
-          removeItem: (id) => set((prev) => prev.filter((p) => p.id !== id)),
-          clearCart: () => set([]),
+          updateQuantity: (id, delta) => dispatch({ type: "change", id, delta }),
+          removeItem: (id) => dispatch({ type: "remove", id }),
+          clearCart: () => dispatch({ type: "clear" }),
         }}
       >
         {children}

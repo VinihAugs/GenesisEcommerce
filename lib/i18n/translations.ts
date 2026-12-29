@@ -1,13 +1,15 @@
 import type { Locale } from "@/lib/i18n/types"
 
 export const translations = {
+  qrAlt: { en: "QR link to review the Pix simulation", pt: "QR Code para revisar o Pix simulado" },
+  resume: { en: "Resume checkout", pt: "Retomar compra" },
   relayHelp: {
-    en: "If checkout is still waiting, enter this code there.",
-    pt: "Se a compra continuar pendente, digite este código na tela do checkout.",
+    en: "Enter this demo code if checkout is still waiting. It cannot verify a real payment.",
+    pt: "Se a compra estiver pendente, use este código da demo no checkout. Ele não comprova pagamento.",
   },
   relay: {
-    en: "Still waiting? Enter the code shown after approval or denial.",
-    pt: "Ainda aguardando? Digite o código exibido após aprovar ou negar.",
+    en: "Still waiting? Enter the demo code shown after your decision. It is not proof of payment.",
+    pt: "Ainda aguardando? Digite o código da demo exibido após a decisão. Ele não comprova pagamento.",
   },
   confirmCode: { en: "Confirm code", pt: "Confirmar código" },
   wrongCode: {
@@ -38,8 +40,8 @@ export const translations = {
   delivery: { en: "Estimated delivery (simulation)", pt: "Previsão de entrega fictícia" },
   emptyOrders: { en: "No orders on this browser yet.", pt: "Você ainda não tem pedidos neste navegador." },
   localOnly: {
-    en: "The last 30 approved orders are saved in this browser.",
-    pt: "Os últimos 30 pedidos aprovados ficam salvos neste navegador.",
+    en: "The last 30 simulated orders are saved in this browser.",
+    pt: "Os últimos 30 pedidos simulados ficam salvos neste navegador.",
   },
   saveError: {
     en: "Browser storage unavailable. Your order history may not be saved.",
@@ -156,10 +158,6 @@ export const translations = {
   "cart.demo": {
     en: "This is a demo. No actual purchase will be made.",
     pt: "Isto é uma demo. Nenhuma compra real será realizada.",
-  },
-  "cart.techNote": {
-    en: "Cart state managed client-side via React Context. In production, this would sync with a database via Server Actions.",
-    pt: "Estado do carrinho gerenciado no cliente via React Context. Em produção, isso sincronizaria com um banco de dados via Server Actions.",
   },
 
   "btn.addToCart": { en: "Add to Cart", pt: "Adicionar ao carrinho" },

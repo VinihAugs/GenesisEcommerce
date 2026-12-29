@@ -11,7 +11,7 @@ export function validProduct(p: Product) {
     [p.price, p.priceBRL].every((n) => Number.isSafeInteger(n) && n > 0 && n <= 1_000_000_000)
   )
 }
-export function change(lines: Line[], id: string, delta: number) {
+export function change<T extends Line>(lines: T[], id: string, delta: number): T[] {
   if (delta !== 1 && delta !== -1) return lines
   return lines
     .map((line) =>
@@ -19,7 +19,7 @@ export function change(lines: Line[], id: string, delta: number) {
     )
     .filter((line) => line.quantity > 0)
 }
-export function add(lines: Line[], p: Product) {
+export function add<T extends Product>(lines: (T & { quantity: number })[], p: T) {
   if (!validProduct(p)) return lines
   return lines.some((l) => l.id === p.id) ? change(lines, p.id, 1) : [...lines, { ...p, quantity: 1 }]
 }

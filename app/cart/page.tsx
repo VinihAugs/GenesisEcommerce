@@ -1,6 +1,8 @@
 "use client"
 
 import { CheckoutButton } from "@/components/checkout-button"
+import { pendingKey } from "@/lib/orders"
+import { useSyncExternalStore } from "react"
 import { money, totals } from "@/lib/domain"
 import Image from "next/image"
 import Link from "next/link"
@@ -9,12 +11,27 @@ import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/cart-context"
 import { useI18n } from "@/lib/i18n"
 
+const subscribe = () => () => {}
+function pending() {
+  try {
+    return Boolean(sessionStorage.getItem(pendingKey))
+  } catch {
+    return false
+  }
+}
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, clearCart } = useCart()
   const { t, locale, formatPrice, getLocalizedText } = useI18n()
+  const hasSession = useSyncExternalStore(subscribe, pending, () => false)
+  const resume = hasSession ? (
+    <Link className="block text-primary underline text-center my-3" href="/checkout">
+      {t("resume")}
+    </Link>
+  ) : null
+  const { ready, items, updateQuantity, removeItem, clearCart } = useCart()
 
   const { subtotal, tax, finalTotal } = totals(items, locale)
   const count = items.reduce((sum, i) => sum + i.quantity, 0)
+  if (!ready) return <p role="status">{t("loading")}</p>
   if (items.length === 0) {
     return (
       <div className="min-h-screen py-12">
@@ -24,6 +41,7 @@ export default function CartPage() {
               <ShoppingBag className="h-10 w-10 text-muted-foreground" />
             </div>
             <h1 className="text-3xl font-bold">{t("cart.empty")}</h1>
+            {resume}
             <p className="text-muted-foreground max-w-md mx-auto">{t("cart.empty.desc")}</p>
             <Button asChild size="lg" className="glow-border">
               <Link href="/">
@@ -170,7 +188,7 @@ export default function CartPage() {
                 <span className="text-2xl font-bold glow-text">{money(finalTotal, locale)}</span>
               </div>
 
-              <CheckoutButton />
+              {resume ?? <CheckoutButton />}
               <p className="text-xs text-muted-foreground text-center mt-4">{t("cart.demo")}</p>
 
               <Link className="block text-center text-primary mt-4 underline" href="/orders">
