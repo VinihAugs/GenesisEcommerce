@@ -1,6 +1,7 @@
 import type { Locale } from "./i18n/types"
 import type { Line } from "./domain"
 
+export const portableId = /^[a-f0-9-]{36}\.\d{13}\.(pt|en)\.[1-9]\d{0,13}$/
 export type Decision = "approved" | "denied"
 export type Status = "pending" | Decision | "expired"
 export type Order = {
@@ -16,7 +17,7 @@ export function isOrder(o: Order) {
   return (
     !!o &&
     typeof o.id === "string" &&
-    /^[a-f0-9-]{36}$/.test(o.id) &&
+    (/^[a-f0-9-]{36}$/.test(o.id) || portableId.test(o.id)) &&
     (o.locale === "en" || o.locale === "pt") &&
     Number.isSafeInteger(o.placed) &&
     o.placed > 0 &&
@@ -47,17 +48,17 @@ export function readOrders(raw: string | null): Order[] {
 export function record(order: Order, previous: Order[]) {
   return [order, ...previous.filter((p) => p.id !== order.id)].slice(0, 30)
 }
-export async function pix(id: string, decision?: Decision) {
+export async function pix(id: string, decision?: Decision, code?: string) {
   const response = await fetch(
     "/api/pix?id=" + encodeURIComponent(id),
-    decision
+    decision || code
       ? {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ decision }),
+          body: JSON.stringify({ decision, code }),
         }
       : { cache: "no-store" },
   )
   if (!response.ok) throw Error("Pix unavailable")
-  return (await response.json()) as { status: Status; total: number; locale: Locale }
+  return (await response.json()) as { status: Status; code?: string; total: number; locale: Locale }
 }

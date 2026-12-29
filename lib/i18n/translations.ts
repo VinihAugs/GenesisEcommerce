@@ -1,6 +1,19 @@
 import type { Locale } from "@/lib/i18n/types"
 
 export const translations = {
+  relayHelp: {
+    en: "If checkout is still waiting, enter this code there.",
+    pt: "Se a compra continuar pendente, digite este código na tela do checkout.",
+  },
+  relay: {
+    en: "Still waiting? Enter the code shown after approval or denial.",
+    pt: "Ainda aguardando? Digite o código exibido após aprovar ou negar.",
+  },
+  confirmCode: { en: "Confirm code", pt: "Confirmar código" },
+  wrongCode: {
+    en: "Could not confirm. Check the code and try again.",
+    pt: "Não foi possível confirmar. Confira o código e tente novamente.",
+  },
   orders: { en: "My orders", pt: "Meus pedidos" },
   checkout: { en: "Checkout · Pix", pt: "Finalizar compra · Pix" },
   preparing: { en: "Preparing…", pt: "Preparando…" },

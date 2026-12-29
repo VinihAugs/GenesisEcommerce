@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { QRCodeSVG } from "qrcode.react"
 import Link from "next/link"
 import { CircleCheck, CircleX } from "lucide-react"
@@ -7,6 +7,7 @@ import { useCart } from "@/lib/cart-context"
 import { useI18n } from "@/lib/i18n"
 import { money } from "@/lib/domain"
 import {
+  portableId,
   historyKey,
   pendingKey,
   isOrder,
@@ -23,6 +24,8 @@ export default function Checkout() {
   const [order, setOrder] = useState<Order>()
   const [status, setStatus] = useState<Status | "loading">("loading")
   const [warning, warn] = useState<"saveError" | "retrying">()
+  const confirm = useRef<(code: string) => void>(() => {})
+  const [badCode, setBadCode] = useState(false)
   useEffect(() => {
     let current: Order
     try {
@@ -34,14 +37,18 @@ export default function Checkout() {
     }
     let stopped = false
     let timer: ReturnType<typeof setTimeout>
-    async function check() {
+    let sequence = 0
+    async function check(code?: string) {
+      const attempt = ++sequence
+      clearTimeout(timer)
       try {
-        const result = await pix(current.id)
-        if (stopped) return
+        const result = await pix(current.id, undefined, code)
+        if (stopped || attempt !== sequence) return
         setOrder(current)
         setStatus(result.status)
         warn(undefined)
         if (result.status !== "pending") {
+          stopped = true
           if (result.status === "approved") {
             settle(current.items)
             try {
@@ -61,10 +68,14 @@ export default function Checkout() {
           return
         }
       } catch {
-        if (stopped) return
-        warn("retrying")
+        if (stopped || attempt !== sequence) return
+        if (code) setBadCode(true)
+        else warn("retrying")
       }
-      timer = setTimeout(check, 2000)
+      timer = setTimeout(() => check(), 2000)
+    }
+    confirm.current = (code) => {
+      if (!stopped) void check(code)
     }
     void check()
     return () => {
@@ -105,6 +116,31 @@ export default function Checkout() {
                 {t("openPix")}
               </a>
             </Button>
+            {order && portableId.test(order.id) && (
+              <form
+                className="space-y-2 border-t pt-4"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  confirm.current(String(new FormData(event.currentTarget).get("code")).trim().toUpperCase())
+                }}
+              >
+                <label className="block text-sm">
+                  {t("relay")}
+                  <input
+                    className="block mx-auto mt-2 text-center uppercase bg-background border rounded-lg p-2 font-mono tracking-widest"
+                    name="code"
+                    required
+                    pattern="[A-Fa-f0-9]{8}"
+                    maxLength={8}
+                    size={12}
+                    autoComplete="off"
+                    onChange={() => setBadCode(false)}
+                  />
+                </label>
+                <Button variant="outline">{t("confirmCode")}</Button>
+                {badCode && <p role="alert">{t("wrongCode")}</p>}
+              </form>
+            )}
           </>
         )}
         {status === "approved" ? (

@@ -54,7 +54,17 @@ export default function Pix() {
           </Button>
         </div>
       ) : (
-        data && <p>{t("returnScreen")}</p>
+        data && (
+          <>
+            <p>{t("returnScreen")}</p>
+            {data.code && (
+              <div className="rounded-xl bg-card border p-5 space-y-3">
+                <p>{t("relayHelp")}</p>
+                <strong className="font-mono text-3xl tracking-widest text-primary">{data.code}</strong>
+              </div>
+            )}
+          </>
+        )
       )}
     </section>
   )
