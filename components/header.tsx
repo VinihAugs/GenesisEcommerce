@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes"
 import Link from "next/link"
-import { Zap, SunMoon } from "lucide-react"
+import { Zap, SunMoon, Package } from "lucide-react"
 import { CartButton } from "./cart-button"
 import { Button } from "@/components/ui/button"
 import { LanguageToggle } from "./language-toggle"
@@ -64,6 +64,11 @@ export function Header() {
               className="hidden md:inline-flex gap-2 border-primary/30 hover:border-primary hover:bg-primary/10"
             >
               <Link href="/dev-mode">{t("nav.devMode")}</Link>
+            </Button>
+            <Button asChild variant="ghost" size="icon">
+              <Link href="/orders" aria-label={t("orders")} title={t("orders")}>
+                <Package />
+              </Link>
             </Button>
             <CartButton />
           </div>

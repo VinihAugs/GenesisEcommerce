@@ -1,6 +1,47 @@
 import type { Locale } from "@/lib/i18n/types"
 
 export const translations = {
+  orders: { en: "My orders", pt: "Meus pedidos" },
+  checkout: { en: "Checkout · Pix", pt: "Finalizar compra · Pix" },
+  preparing: { en: "Preparing…", pt: "Preparando…" },
+  startError: {
+    en: "Could not start. Check your connection and browser storage.",
+    pt: "Não foi possível iniciar. Confira a conexão e o armazenamento do navegador.",
+  },
+  sim: { en: "Pix simulation · No money moves", pt: "Pix simulado · Sem cobrança real" },
+  pending: { en: "Awaiting approval", pt: "Aguardando aprovação" },
+  approved: { en: "Purchase completed", pt: "Compra concluída" },
+  denied: { en: "Invalid purchase · Payment denied", pt: "Compra inválida · Pagamento negado" },
+  expired: { en: "Code expired or unavailable", pt: "Código expirado ou indisponível" },
+  openPix: { en: "Open on this device", pt: "Abrir neste aparelho" },
+  scan: {
+    en: "Scan with your camera within 10 minutes. Keep this page open. Do not use a banking app.",
+    pt: "Leia com a câmera em até 10 minutos. Mantenha esta página aberta. Não use o aplicativo do banco.",
+  },
+  allow: { en: "Approve payment", pt: "Aprovar pagamento" },
+  deny: { en: "Deny payment", pt: "Negar pagamento" },
+  choose: { en: "Review simulated payment", pt: "Confirmar pagamento simulado" },
+  backCart: { en: "Back to cart", pt: "Voltar ao carrinho" },
+  delivery: { en: "Estimated delivery (simulation)", pt: "Previsão de entrega fictícia" },
+  emptyOrders: { en: "No orders on this browser yet.", pt: "Você ainda não tem pedidos neste navegador." },
+  localOnly: {
+    en: "The last 30 approved orders are saved in this browser.",
+    pt: "Os últimos 30 pedidos aprovados ficam salvos neste navegador.",
+  },
+  saveError: {
+    en: "Browser storage unavailable. Your order history may not be saved.",
+    pt: "Armazenamento indisponível. O histórico pode não ser salvo.",
+  },
+  returnScreen: {
+    en: "Return to the original checkout to see the result.",
+    pt: "Volte à tela original da compra para ver o resultado.",
+  },
+  retrying: { en: "Reconnecting…", pt: "Reconectando…" },
+  loading: { en: "Loading…", pt: "Carregando…" },
+  loopback: {
+    en: "Local address. Use the button below or open the store through a network address before checkout.",
+    pt: "Endereço local. Use o botão abaixo ou abra a loja por um endereço de rede antes de finalizar.",
+  },
   missing: { en: "Page not found", pt: "Página não encontrada" },
   added: { en: "Cart updated", pt: "Carrinho atualizado" },
   failed: { en: "Something went wrong", pt: "Algo deu errado" },
