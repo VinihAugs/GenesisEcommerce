@@ -74,3 +74,29 @@ test("Pix rejects invalid quantities and duplicate lines", async ({ request }) =
     expect((await request.post("/api/pix", { data: { locale: "pt", items } })).status()).toBe(400)
   }
 })
+
+test("an isolated checkout can relay the phone decision before the deadline", async ({ page, browser }) => {
+  await page.goto("/products/1")
+  await page.locator("main form button").first().click()
+  await expect(page.getByRole("status")).toContainText("Cart updated")
+  await page.locator('header a[href="/cart"]').click()
+  await page.getByRole("button", { name: /Checkout/ }).click()
+  const url = await scan(page)
+  const id = url.split("/").pop()!
+  test.skip(!id.includes("."), "Shared Redis handles decisions directly")
+  const [key, deadline, locale, total] = id.split(".")
+  expect(Number(deadline) - Date.now()).toBeGreaterThan(540000)
+  const old = [key, Date.now() - 1000, locale, total].join(".")
+  expect((await (await page.request.get("/api/pix?id=" + old)).json()).status).toBe("expired")
+  await page.route("**/api/pix?*", (route) =>
+    route.request().method() === "GET" ? route.fulfill({ json: { status: "pending" } }) : route.continue(),
+  )
+  const phone = await browser.newPage({ locale: "en-US" })
+  await phone.goto(url)
+  await phone.getByRole("button", { name: "Approve payment" }).click()
+  const code = await phone.locator("main strong").innerText()
+  await page.locator('input[name="code"]').fill(code)
+  await page.getByRole("button", { name: "Confirm code" }).click()
+  await expect(page.locator("main h1")).toContainText("Purchase completed")
+  await phone.close()
+})
