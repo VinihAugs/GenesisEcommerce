@@ -5,7 +5,9 @@ export function ProductsSkeleton({ count = 3 }: { count?: number }) {
     >
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="bg-card rounded-xl border border-border overflow-hidden animate-pulse">
-          <div className={`${count <= 3 ? "aspect-[4/3]" : "aspect-square"} bg-muted relative overflow-hidden`}>
+          <div
+            className={`${count <= 3 ? "aspect-[4/3]" : "aspect-square"} bg-muted relative overflow-hidden`}
+          >
             <div className="absolute inset-0 animate-shimmer" />
           </div>
           <div className="p-4 space-y-3">

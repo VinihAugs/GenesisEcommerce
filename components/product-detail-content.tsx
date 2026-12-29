@@ -41,12 +41,13 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
               src={product.image || "/placeholder.svg"}
               alt={productName}
               fill
+              sizes="(min-width:1024px) 600px, 100vw"
               className="object-cover"
-              priority
+              preload
             />
           </div>
           <div className="absolute top-4 right-4">
-            <FavoriteButton productId={product.id} />
+            <FavoriteButton productId={product.id} name={productName} />
           </div>
           {product.stock < 10 && (
             <div className="absolute top-4 left-4 bg-accent text-accent-foreground text-sm font-bold px-3 py-1 rounded-full">
@@ -77,7 +78,7 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
           </div>
 
           <div className="py-4 border-y border-border">
-            <span className="text-5xl font-bold">{formattedPrice}</span>
+            <span className="text-3xl sm:text-5xl font-bold">{formattedPrice}</span>
             <p className="text-sm text-muted-foreground mt-1">{freeShippingText}</p>
           </div>
 
@@ -90,7 +91,7 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 pt-6">
+          <div className="grid sm:grid-cols-2 gap-4 pt-6">
             <div className="flex items-center gap-3 text-sm">
               <div className="p-2 rounded-lg bg-primary/10 text-primary">
                 <Shield className="h-5 w-5" />
@@ -131,16 +132,6 @@ export function ProductDetailContent({ product, children }: ProductDetailContent
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="mt-20 flex items-center justify-between mb-8">
-        <div>
-          <h2 className="text-2xl font-bold">{t("products.related")}</h2>
-          <p className="text-muted-foreground mt-1">
-            {t("products.related.desc")} {productCategory}
-          </p>
-        </div>
-        <div className="text-xs font-mono text-muted-foreground bg-muted px-3 py-1 rounded-full">RSC + 1.5s delay</div>
       </div>
 
       {children}

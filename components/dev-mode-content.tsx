@@ -30,17 +30,18 @@ function DocCard({ doc, locale }: { doc: DevDoc; locale: Locale }) {
   return (
     <div className="bg-card rounded-xl border border-border overflow-hidden hover:border-primary/30 transition-colors">
       <button
+        aria-expanded={isExpanded}
         onClick={() => setIsExpanded(!isExpanded)}
         className="w-full p-4 text-left flex items-center justify-between gap-4"
       >
-        <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-foreground">{doc.title[locale]}</h4>
-          <div className="flex flex-wrap gap-1.5 mt-2">
+        <span className="flex-1 min-w-0">
+          <span className="font-semibold text-foreground">{doc.title[locale]}</span>
+          <span className="flex flex-wrap gap-1.5 mt-2">
             {doc.techTags.map((tag) => (
               <TechTag key={tag} tag={tag} />
             ))}
-          </div>
-        </div>
+          </span>
+        </span>
         <ChevronRight
           className={`h-5 w-5 text-muted-foreground transition-transform flex-shrink-0 ${isExpanded ? "rotate-90" : ""}`}
         />
@@ -49,17 +50,17 @@ function DocCard({ doc, locale }: { doc: DevDoc; locale: Locale }) {
       {isExpanded && (
         <div className="px-4 pb-4 space-y-4 border-t border-border pt-4">
           <div>
-            <h5 className="text-sm font-semibold text-primary mb-2">{t("devMode.challenge")}</h5>
+            <h2 className="text-sm font-semibold text-primary mb-2">{t("devMode.challenge")}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">{doc.challenge[locale]}</p>
           </div>
 
           <div>
-            <h5 className="text-sm font-semibold text-primary mb-2">{t("devMode.solution")}</h5>
+            <h2 className="text-sm font-semibold text-primary mb-2">{t("devMode.solution")}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">{doc.solution[locale]}</p>
           </div>
 
           <div>
-            <h5 className="text-sm font-semibold text-accent mb-2">{t("devMode.tradeoffs")}</h5>
+            <h2 className="text-sm font-semibold text-accent mb-2">{t("devMode.tradeoffs")}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">{doc.tradeoffs[locale]}</p>
           </div>
 
@@ -98,6 +99,7 @@ export function DevModeContent() {
           {devDocs.map((category) => (
             <button
               key={category.id}
+              aria-pressed={activeTab === category.id}
               onClick={() => setActiveTab(category.id)}
               className={`px-4 py-2 text-sm font-medium rounded-lg whitespace-nowrap transition-colors ${
                 activeTab === category.id
@@ -112,16 +114,6 @@ export function DevModeContent() {
       </div>
 
       <CategorySection category={activeCategory} locale={locale} />
-
-      <div className="mt-10 border-t border-border pt-6">
-        <p className="text-xs text-muted-foreground text-center">
-          {locale === "en"
-            ? "Written in first person to explain real technical decisions made in this project."
-            : "Escrito em primeira pessoa para explicar decisões técnicas reais tomadas neste projeto."}
-        </p>
-      </div>
     </section>
   )
 }
-
-

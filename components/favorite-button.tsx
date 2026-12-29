@@ -1,49 +1,37 @@
 "use client"
-
-import { useFormStatus } from "react-dom"
-import { Heart, Loader2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { toggleFavoriteAction } from "@/lib/actions"
-import { useState } from "react"
-
-type FavoriteButtonProps = {
-  productId: string
-  initialFavorited?: boolean
-}
-
-function SubmitButton({ isFavorited }: { isFavorited: boolean }) {
-  const { pending } = useFormStatus()
-
+import { createContext, useContext, useState, type ReactNode } from "react"
+import { Heart } from "lucide-react"
+import { Button } from "./ui/button"
+import { useI18n } from "@/lib/i18n"
+const Favorites = createContext<{ ids: string[]; toggle: (id: string) => void } | null>(null)
+export function FavoritesProvider({ children }: { children: ReactNode }) {
+  const [ids, set] = useState<string[]>([])
   return (
-    <Button
-      type="submit"
-      size="icon"
-      variant="ghost"
-      disabled={pending}
-      className="bg-background/80 backdrop-blur-sm hover:bg-background"
+    <Favorites.Provider
+      value={{
+        ids,
+        toggle: (id) => set((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])),
+      }}
     >
-      {pending ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
-      ) : (
-        <Heart className={`h-4 w-4 transition-colors ${isFavorited ? "fill-accent text-accent" : ""}`} />
-      )}
-    </Button>
+      {children}
+    </Favorites.Provider>
   )
 }
-
-export function FavoriteButton({ productId, initialFavorited = false }: FavoriteButtonProps) {
-  const [isFavorited, setIsFavorited] = useState(initialFavorited)
-
-  async function handleToggle() {
-    const result = await toggleFavoriteAction(productId)
-    if (result.success) {
-      setIsFavorited(result.isFavorited)
-    }
-  }
-
+export function FavoriteButton({ productId, name }: { productId: string; name: string }) {
+  const { t } = useI18n()
+  const value = useContext(Favorites)
+  if (!value) throw Error("Missing FavoritesProvider")
+  const pressed = value.ids.includes(productId)
   return (
-    <form action={handleToggle}>
-      <SubmitButton isFavorited={isFavorited} />
-    </form>
+    <Button
+      aria-label={t("favorite") + " " + name}
+      aria-pressed={pressed}
+      onClick={() => value.toggle(productId)}
+      size="icon"
+      variant="ghost"
+      className="bg-background/90 hover:bg-background"
+    >
+      <Heart className={pressed ? "fill-accent text-accent" : ""} />
+    </Button>
   )
 }

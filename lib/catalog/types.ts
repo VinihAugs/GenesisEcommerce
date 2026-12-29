@@ -7,6 +7,7 @@ export type Product = {
   id: string
   name: TranslatedContent
   description: TranslatedContent
+  /** Independent integer prices in cents. */
   price: number
   priceBRL: number
   image: string
@@ -22,7 +23,4 @@ export type Category = {
   name: TranslatedContent
   description: TranslatedContent
   image: string
-  productCount: number
 }
-
-

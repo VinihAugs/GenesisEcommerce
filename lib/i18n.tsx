@@ -3,24 +3,37 @@
 import { createContext, useContext, useState, useCallback, type ReactNode } from "react"
 import type { Locale } from "@/lib/i18n/types"
 
-import { translations } from "@/lib/i18n/translations"
+import { useRouter } from "next/navigation"
+import { money } from "./domain"
+import { type Key, translations } from "@/lib/i18n/translations"
 export type { Locale } from "@/lib/i18n/types"
 
 type I18nContextType = {
   locale: Locale
   setLocale: (locale: Locale) => void
-  t: (key: string, params?: Record<string, string | number>) => string
+  t: (key: Key, params?: Record<string, string | number>) => string
   formatPrice: (priceUSD: number, priceBRL: number) => string
   getLocalizedText: (content: { en: string; pt: string }) => string
 }
 
 const I18nContext = createContext<I18nContextType | null>(null)
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocale] = useState<Locale>("en")
+export function I18nProvider({ children, initial }: { children: ReactNode; initial: Locale }) {
+  const [locale, update] = useState(initial)
+  const router = useRouter()
+  function setLocale(next: Locale) {
+    update(next)
+    document.documentElement.lang = next === "pt" ? "pt-BR" : "en"
+    try {
+      document.cookie = "language=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax"
+      if (document.cookie.includes("language=" + next)) router.refresh()
+    } catch {
+      /* Keep the in-memory preference when cookies are blocked. */
+    }
+  }
 
   const t = useCallback(
-    (key: string, params?: Record<string, string | number>) => {
+    (key: Key, params?: Record<string, string | number>) => {
       const translation = translations[key]
       if (!translation) return key
 
@@ -34,24 +47,21 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
       return text
     },
-    [locale]
+    [locale],
   )
 
   const formatPrice = useCallback(
     (priceUSD: number, priceBRL: number) => {
-      if (locale === "pt") {
-        return `R$ ${priceBRL.toLocaleString("pt-BR")}`
-      }
-      return `$${priceUSD.toLocaleString("en-US")}`
+      return money(locale === "pt" ? priceBRL : priceUSD, locale)
     },
-    [locale]
+    [locale],
   )
 
   const getLocalizedText = useCallback(
     (content: { en: string; pt: string }) => {
       return content[locale] || content.en
     },
-    [locale]
+    [locale],
   )
 
   return (

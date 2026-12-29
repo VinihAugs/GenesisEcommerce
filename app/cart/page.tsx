@@ -1,27 +1,19 @@
 "use client"
 
+import { money, totals } from "@/lib/domain"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, Zap } from "lucide-react"
+import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/lib/cart-context"
 import { useI18n } from "@/lib/i18n"
 
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, totalUSD, totalBRL, clearCart } = useCart()
+  const { items, updateQuantity, removeItem, clearCart } = useCart()
   const { t, locale, formatPrice, getLocalizedText } = useI18n()
 
-  const subtotal = locale === "pt" ? totalBRL : totalUSD
-  const tax = Math.round(subtotal * 0.1)
-  const finalTotal = Math.round(subtotal * 1.1)
-
-  const formatCartPrice = (priceUSD: number, priceBRL: number) => {
-    if (locale === "pt") {
-      return `R$ ${priceBRL.toLocaleString("pt-BR")}`
-    }
-    return `$${priceUSD.toLocaleString("en-US")}`
-  }
-
+  const { subtotal, tax, finalTotal } = totals(items, locale)
+  const count = items.reduce((sum, i) => sum + i.quantity, 0)
   if (items.length === 0) {
     return (
       <div className="min-h-screen py-12">
@@ -32,12 +24,12 @@ export default function CartPage() {
             </div>
             <h1 className="text-3xl font-bold">{t("cart.empty")}</h1>
             <p className="text-muted-foreground max-w-md mx-auto">{t("cart.empty.desc")}</p>
-            <Link href="/">
-              <Button size="lg" className="glow-border">
+            <Button asChild size="lg" className="glow-border">
+              <Link href="/">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 {t("cart.continue")}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -47,7 +39,7 @@ export default function CartPage() {
   return (
     <div className="min-h-screen py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap gap-4 items-center justify-between mb-8">
           <div>
             <Link
               href="/"
@@ -58,7 +50,7 @@ export default function CartPage() {
             </Link>
             <h1 className="text-3xl font-bold glow-text">{t("cart.title")}</h1>
             <p className="text-muted-foreground mt-1">
-              {items.length} {items.length === 1 ? "item" : "items"}{" "}
+              {count} {count === 1 ? "item" : locale === "pt" ? "itens" : "items"}{" "}
               {locale === "en" ? "in your cart" : "no seu carrinho"}
             </p>
           </div>
@@ -82,20 +74,28 @@ export default function CartPage() {
               return (
                 <div
                   key={item.id}
-                  className="flex gap-4 bg-card rounded-xl border border-border p-4 hover:border-primary/30 transition-colors"
+                  className="flex flex-col sm:flex-row gap-4 bg-card rounded-xl border border-border p-4 hover:border-primary/30 transition-colors"
                 >
                   <Link
                     href={`/products/${item.id}`}
                     className="relative w-24 h-24 rounded-lg overflow-hidden flex-shrink-0"
                   >
-                    <Image src={item.image || "/placeholder.svg"} alt={itemName} fill className="object-cover" />
+                    <Image
+                      src={item.image || "/placeholder.svg"}
+                      alt={itemName}
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
                   </Link>
 
                   <div className="flex-1 min-w-0">
                     <Link href={`/products/${item.id}`}>
-                      <h3 className="font-semibold hover:text-primary transition-colors truncate">{itemName}</h3>
+                      <h2 className="font-semibold hover:text-primary transition-colors truncate">
+                        {itemName}
+                      </h2>
                     </Link>
-                    <p className="text-lg font-bold mt-1">{formatCartPrice(item.price, item.priceBRL)}</p>
+                    <p className="text-lg font-bold mt-1">{formatPrice(item.price, item.priceBRL)}</p>
 
                     <div className="flex items-center gap-3 mt-3">
                       <div className="flex items-center gap-2 bg-muted rounded-lg p-1">
@@ -103,7 +103,8 @@ export default function CartPage() {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8"
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          aria-label={t("minus") + " " + itemName}
+                          onClick={() => updateQuantity(item.id, -1)}
                         >
                           <Minus className="h-4 w-4" />
                         </Button>
@@ -112,7 +113,9 @@ export default function CartPage() {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8"
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          disabled={item.quantity >= item.stock}
+                          aria-label={t("plus") + " " + itemName}
+                          onClick={() => updateQuantity(item.id, 1)}
                         >
                           <Plus className="h-4 w-4" />
                         </Button>
@@ -121,6 +124,7 @@ export default function CartPage() {
                         variant="ghost"
                         size="sm"
                         className="text-destructive hover:text-destructive"
+                        aria-label={t("remove") + " " + itemName}
                         onClick={() => removeItem(item.id)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -130,11 +134,7 @@ export default function CartPage() {
 
                   <div className="text-right">
                     <p className="text-sm text-muted-foreground">{t("cart.subtotal")}</p>
-                    <p className="text-xl font-bold">
-                      {locale === "pt"
-                        ? `R$ ${itemSubtotal.toLocaleString("pt-BR")}`
-                        : `$${itemSubtotal.toLocaleString("en-US")}`}
-                    </p>
+                    <p className="text-xl font-bold">{money(itemSubtotal, locale)}</p>
                   </div>
                 </div>
               )
@@ -143,16 +143,14 @@ export default function CartPage() {
 
           <div className="lg:col-span-1">
             <div className="bg-card rounded-xl border border-border p-6 sticky top-24">
-              <h2 className="text-xl font-bold mb-6">{locale === "en" ? "Order Summary" : "Resumo do Pedido"}</h2>
+              <h2 className="text-xl font-bold mb-6">
+                {locale === "en" ? "Order Summary" : "Resumo do Pedido"}
+              </h2>
 
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t("cart.subtotal")}</span>
-                  <span>
-                    {locale === "pt"
-                      ? `R$ ${subtotal.toLocaleString("pt-BR")}`
-                      : `$${subtotal.toLocaleString("en-US")}`}
-                  </span>
+                  <span>{money(subtotal, locale)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t("cart.shipping")}</span>
@@ -160,9 +158,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">{t("cart.tax")}</span>
-                  <span>
-                    {locale === "pt" ? `R$ ${tax.toLocaleString("pt-BR")}` : `$${tax.toLocaleString("en-US")}`}
-                  </span>
+                  <span>{money(tax, locale)}</span>
                 </div>
               </div>
 
@@ -170,17 +166,8 @@ export default function CartPage() {
 
               <div className="flex justify-between items-center mb-6">
                 <span className="text-lg font-bold">{t("cart.total")}</span>
-                <span className="text-2xl font-bold glow-text">
-                  {locale === "pt"
-                    ? `R$ ${finalTotal.toLocaleString("pt-BR")}`
-                    : `$${finalTotal.toLocaleString("en-US")}`}
-                </span>
+                <span className="text-2xl font-bold glow-text">{money(finalTotal, locale)}</span>
               </div>
-
-              <Button className="w-full glow-border" size="lg">
-                <Zap className="h-4 w-4 mr-2" />
-                {t("cart.checkout")}
-              </Button>
 
               <p className="text-xs text-muted-foreground text-center mt-4">{t("cart.demo")}</p>
 

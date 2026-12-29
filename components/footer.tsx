@@ -1,6 +1,6 @@
 "use client"
 
-import { Zap, Github, Twitter, Linkedin } from "lucide-react"
+import { Zap } from "lucide-react"
 import { useI18n } from "@/lib/i18n"
 
 export function Footer() {
@@ -21,19 +21,19 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4 text-primary">{t("footer.architecture")}</h3>
+            <h2 className="font-semibold mb-4 text-primary">{t("footer.architecture")}</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>React Server Components</li>
               <li>Suspense Streaming</li>
               <li>Server Actions</li>
-              <li>App Router Cache</li>
+              <li>App Router</li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4 text-primary">{t("footer.stack")}</h3>
+            <h2 className="font-semibold mb-4 text-primary">{t("footer.stack")}</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Next.js 15</li>
+              <li>Next.js 16</li>
               <li>React 19</li>
               <li>TypeScript</li>
               <li>Tailwind CSS</li>
@@ -41,17 +41,9 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="font-semibold mb-4 text-primary">{t("footer.links")}</h3>
+            <h2 className="font-semibold mb-4 text-primary">{t("footer.links")}</h2>
             <div className="flex gap-4">
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Github className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Linkedin className="h-5 w-5" />
-              </a>
+              <a href="https://github.com/VinihAugs/GenesisEcommerce">GitHub</a>
             </div>
           </div>
         </div>

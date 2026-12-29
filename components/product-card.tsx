@@ -30,6 +30,7 @@ export function ProductCard({ product, variant = "default" }: ProductCardProps) 
             src={product.image || "/placeholder.svg"}
             alt={productName}
             fill
+            sizes="(min-width:1024px) 380px, (min-width:768px) 50vw, 100vw"
             className="object-cover transition-transform duration-500 group-hover:scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
@@ -43,7 +44,7 @@ export function ProductCard({ product, variant = "default" }: ProductCardProps) 
       </Link>
 
       <div className="absolute top-3 right-3">
-        <FavoriteButton productId={product.id} />
+        <FavoriteButton productId={product.id} name={productName} />
       </div>
 
       <div className="p-4 flex flex-col gap-3 flex-1">
@@ -76,7 +77,11 @@ export function ProductCard({ product, variant = "default" }: ProductCardProps) 
           <div className="min-w-0">
             <span className="text-2xl font-bold">{formattedPrice}</span>
           </div>
-          <AddToCartButton product={product} variant={isCompact ? "icon" : "default"} className={isCompact ? undefined : "w-full"} />
+          <AddToCartButton
+            product={product}
+            variant={isCompact ? "icon" : "default"}
+            className={isCompact ? undefined : "w-full"}
+          />
         </div>
       </div>
     </div>

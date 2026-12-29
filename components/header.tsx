@@ -1,13 +1,15 @@
 "use client"
 
+import { useTheme } from "next-themes"
 import Link from "next/link"
-import { Zap } from "lucide-react"
+import { Zap, SunMoon } from "lucide-react"
 import { CartButton } from "./cart-button"
 import { Button } from "@/components/ui/button"
 import { LanguageToggle } from "./language-toggle"
 import { useI18n } from "@/lib/i18n"
 
 export function Header() {
+  const { theme, setTheme } = useTheme()
   const { t } = useI18n()
 
   return (
@@ -25,7 +27,10 @@ export function Header() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-6">
-            <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+            <Link
+              href="/"
+              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
+            >
               {t("nav.home")}
             </Link>
             <Link
@@ -42,13 +47,21 @@ export function Header() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <LanguageToggle />
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={t("theme")}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              <SunMoon />
+            </Button>
             <Button
               asChild
               variant="outline"
               size="sm"
-              className="gap-2 border-primary/30 hover:border-primary hover:bg-primary/10"
+              className="hidden md:inline-flex gap-2 border-primary/30 hover:border-primary hover:bg-primary/10"
             >
               <Link href="/dev-mode">{t("nav.devMode")}</Link>
             </Button>
@@ -56,6 +69,12 @@ export function Header() {
           </div>
         </div>
       </div>
+      <nav className="md:hidden flex justify-around text-sm pb-3">
+        <Link href="/">{t("nav.home")}</Link>
+        <Link href="/products">{t("nav.products")}</Link>
+        <Link href="/about">{t("nav.about")}</Link>
+        <Link href="/dev-mode">{t("nav.devMode")}</Link>
+      </nav>
     </header>
   )
 }

@@ -1,41 +1,45 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
-import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { CartProvider } from "@/lib/cart-context"
 import { I18nProvider } from "@/lib/i18n"
-
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
-
-export const metadata: Metadata = {
-  title: "GenesiS Ecommerce",
-  description: "A technical showcase demonstrating React Server Components, Suspense Streaming, and Server Actions",
-  icons: {
-    icon: '/favicon.svg',
-    apple: '/apple-icon.png',
-  },
+import { FavoritesProvider } from "@/components/favorite-button"
+import { ThemeProvider } from "@/components/theme-provider"
+import { requestLocale } from "@/lib/request"
+export async function generateMetadata() {
+  const pt = (await requestLocale()) === "pt"
+  const title = "GenesiS Ecommerce"
+  const description = pt
+    ? "Catálogo demonstrativo de tecnologia futurista com React e Next.js."
+    : "A futuristic technology catalog demonstrating React and Next.js."
+  return {
+    title,
+    description,
+    icons: { icon: "/favicon.svg" },
+    openGraph: { title, description, locale: pt ? "pt_BR" : "en_US" },
+  }
 }
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await requestLocale()
   return (
-    <html lang="en">
+    <html lang={locale === "pt" ? "pt-BR" : "en"} suppressHydrationWarning>
       <body className="font-sans antialiased min-h-screen flex flex-col">
-        <I18nProvider>
-          <CartProvider>
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </CartProvider>
-        </I18nProvider>
-        <Analytics />
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <I18nProvider initial={locale}>
+            <FavoritesProvider>
+              <CartProvider>
+                <a className="sr-only focus:not-sr-only" href="#main">
+                  {locale === "pt" ? "Ir ao conteúdo" : "Skip to content"}
+                </a>
+                <Header />
+                <main id="main" className="flex-1">
+                  {children}
+                </main>
+                <Footer />
+              </CartProvider>
+            </FavoritesProvider>
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

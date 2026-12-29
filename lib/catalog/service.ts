@@ -2,6 +2,7 @@ import { categories, products } from "@/lib/catalog/mock-data"
 import type { Category, Product } from "@/lib/catalog/types"
 
 function delay(ms: number): Promise<void> {
+  if (process.env.NODE_ENV !== "development" || process.env.DEMO_LATENCY !== "1") return Promise.resolve()
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
@@ -15,9 +16,12 @@ export async function getRecommendedProducts(): Promise<Product[]> {
   return products.slice(3, 7)
 }
 
-export async function getCategories(): Promise<Category[]> {
+export async function getCategories(): Promise<(Category & { productCount: number })[]> {
   await delay(1500)
-  return categories
+  return categories.map((c) => ({
+    ...c,
+    productCount: products.filter((p) => p.category.en === c.name.en).length,
+  }))
 }
 
 export async function getAllProducts(): Promise<Product[]> {
@@ -34,5 +38,3 @@ export async function getRelatedProducts(categoryName: string, excludeId: string
   await delay(1500)
   return products.filter((p) => p.category.en === categoryName && p.id !== excludeId).slice(0, 4)
 }
-
-

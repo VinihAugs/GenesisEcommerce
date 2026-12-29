@@ -1,9 +1,10 @@
 "use client"
 
+import { useState } from "react"
 import { useFormStatus } from "react-dom"
 import { ShoppingCart, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useCart } from "@/lib/cart-context"
+import { useAddItem } from "@/lib/cart-context"
 import { addToCartAction } from "@/lib/actions"
 import type { Product } from "@/lib/data"
 import { useI18n } from "@/lib/i18n"
@@ -20,7 +21,13 @@ function SubmitButton({ variant, className }: { variant: "default" | "icon"; cla
 
   if (variant === "icon") {
     return (
-      <Button type="submit" size="icon" disabled={pending} className={["glow-border", className].filter(Boolean).join(" ")}>
+      <Button
+        type="submit"
+        aria-label={t("btn.addToCart")}
+        size="icon"
+        disabled={pending}
+        className={["glow-border", className].filter(Boolean).join(" ")}
+      >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
       </Button>
     )
@@ -49,26 +56,26 @@ function SubmitButton({ variant, className }: { variant: "default" | "icon"; cla
 }
 
 export function AddToCartButton({ product, variant = "default", className }: AddToCartButtonProps) {
-  const { addItem } = useCart()
-  const { getLocalizedText } = useI18n()
-
+  const addItem = useAddItem()
+  const [message, setMessage] = useState<"added" | "failed" | null>(null)
+  const { t } = useI18n()
   async function handleAddToCart() {
-    const result = await addToCartAction(product.id, getLocalizedText(product.name))
-
-    if (result.success) {
-      addItem({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        priceBRL: product.priceBRL,
-        image: product.image,
-      })
+    try {
+      const entry = await addToCartAction(product.id)
+      if (entry) {
+        addItem(entry)
+        setMessage("added")
+      } else setMessage("failed")
+    } catch {
+      setMessage("failed")
     }
   }
-
   return (
     <form action={handleAddToCart}>
       <SubmitButton variant={variant} className={className} />
+      <span className="text-sm" role="status">
+        {message && t(message)}
+      </span>
     </form>
   )
 }

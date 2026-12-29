@@ -28,20 +28,20 @@ export function HeroSection() {
             <span className="text-muted-foreground">{t("hero.title3")}</span>
           </h1>
 
-          <p className="max-w-2xl mx-auto text-lg text-muted-foreground text-pretty">{t("hero.description")}</p>
+          <p className="max-w-2xl mx-auto text-lg text-muted-foreground text-pretty">
+            {t("hero.description")}
+          </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/products">
-              <Button size="lg" className="glow-border group">
+            <Button asChild size="lg" className="glow-border group">
+              <Link href="/products">
                 {t("hero.cta.explore")}
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Button>
-            </Link>
-            <Link href="/about">
-              <Button size="lg" variant="outline" className="bg-transparent">
-                {t("hero.cta.architecture")}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="bg-transparent">
+              <Link href="/about">{t("hero.cta.architecture")}</Link>
+            </Button>
           </div>
         </div>
       </div>

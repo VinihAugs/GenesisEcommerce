@@ -3,8 +3,8 @@
 import { useI18n } from "@/lib/i18n"
 
 type SectionHeaderProps = {
-  titleKey: string
-  descKey: string
+  titleKey: import("@/lib/i18n/translations").Key
+  descKey: import("@/lib/i18n/translations").Key
   badge?: string
 }
 

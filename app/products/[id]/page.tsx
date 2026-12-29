@@ -1,52 +1,45 @@
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowLeft, Star, Shield, Truck, RotateCcw, Package } from "lucide-react"
 import { getProductById, getRelatedProducts } from "@/lib/data"
-import { AddToCartButton } from "@/components/add-to-cart-button"
-import { FavoriteButton } from "@/components/favorite-button"
-import { ProductsSkeleton } from "@/components/skeletons/products-skeleton"
 import { ProductCard } from "@/components/product-card"
+import { ProductsSkeleton } from "@/components/skeletons/products-skeleton"
 import { ProductDetailContent } from "@/components/product-detail-content"
-
-type ProductPageProps = {
-  params: Promise<{ id: string }>
+import { cache } from "react"
+import { requestLocale } from "@/lib/request"
+import { translations } from "@/lib/i18n/translations"
+const lookup = cache(getProductById)
+type Props = { params: Promise<{ id: string }> }
+export async function generateMetadata({ params }: Props) {
+  const [p, l] = await Promise.all([lookup((await params).id), requestLocale()])
+  if (!p) notFound()
+  const title = p.name[l] + " | GenesiS",
+    description = p.description[l]
+  return { title, description, openGraph: { title, description } }
 }
-
-async function RelatedProducts({ category, excludeId }: { category: string; excludeId: string }) {
-  const products = await getRelatedProducts(category, excludeId)
-
-  if (products.length === 0) return null
-
+async function Related({ category, id }: { category: string; id: string }) {
+  const [items, l] = await Promise.all([getRelatedProducts(category, id), requestLocale()])
+  if (!items.length) return null
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} variant="compact" />
-      ))}
-    </div>
+    <section className="mt-20">
+      <h2 className="text-2xl font-bold mb-8">{translations["products.related"][l]}</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {items.map((product) => (
+          <ProductCard key={product.id} product={product} variant="compact" />
+        ))}
+      </div>
+    </section>
   )
 }
-
-export default async function ProductPage({ params }: ProductPageProps) {
-  const { id } = await params
-  const product = await getProductById(id)
-
-  if (!product) {
-    notFound()
-  }
-
+export default async function Page({ params }: Props) {
+  const product = await lookup((await params).id)
+  if (!product) notFound()
   return (
-    <div className="min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <ProductDetailContent product={product}>
-          <section className="mt-20">
-            <Suspense fallback={<ProductsSkeleton count={4} />}>
-              <RelatedProducts category={product.category} excludeId={product.id} />
-            </Suspense>
-          </section>
-        </ProductDetailContent>
-      </div>
+    <div className="min-h-screen py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <ProductDetailContent product={product}>
+        <Suspense fallback={<ProductsSkeleton count={4} />}>
+          <Related category={product.category.en} id={product.id} />
+        </Suspense>
+      </ProductDetailContent>
     </div>
   )
 }

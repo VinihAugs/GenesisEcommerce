@@ -1,25 +1,39 @@
-import type { Locale } from '@/lib/i18n/types'
+import type { Locale } from "@/lib/i18n/types"
 
-export type Translations = {
-  [key: string]: {
-    en: string
-    pt: string
-  }
-}
-
-export const translations: Translations = {
+export const translations = {
+  missing: { en: "Page not found", pt: "Página não encontrada" },
+  added: { en: "Cart updated", pt: "Carrinho atualizado" },
+  failed: { en: "Something went wrong", pt: "Algo deu errado" },
+  retry: { en: "Try again", pt: "Tentar novamente" },
+  favorite: { en: "Favorite", pt: "Favoritar" },
+  minus: { en: "Decrease", pt: "Diminuir" },
+  plus: { en: "Increase", pt: "Aumentar" },
+  remove: { en: "Remove", pt: "Remover" },
+  theme: { en: "Switch theme", pt: "Alternar tema" },
+  search: { en: "Search products", pt: "Buscar produtos" },
+  category: { en: "Category", pt: "Categoria" },
+  all: { en: "All categories", pt: "Todas as categorias" },
+  sort: { en: "Sort by", pt: "Ordenar por" },
+  standard: { en: "Catalog order", pt: "Ordem do catálogo" },
+  asc: { en: "Lowest price", pt: "Menor preço" },
+  desc: { en: "Highest price", pt: "Maior preço" },
+  empty: { en: "No products found", pt: "Nenhum produto encontrado" },
+  clear: { en: "Reset filters", pt: "Limpar filtros" },
   "nav.home": { en: "Home", pt: "Início" },
   "nav.products": { en: "Products", pt: "Produtos" },
   "nav.about": { en: "Architecture", pt: "Arquitetura" },
   "nav.devMode": { en: "Dev Mode", pt: "Bastidores" },
 
-  "hero.badge": { en: "React 19 + Next.js App Router Showcase", pt: "Demonstração React 19 + Next.js App Router" },
+  "hero.badge": {
+    en: "React 19 + Next.js App Router Showcase",
+    pt: "Demonstração React 19 + Next.js App Router",
+  },
   "hero.title1": { en: "The Future of", pt: "O Futuro da" },
   "hero.title2": { en: "Technology", pt: "Tecnologia" },
   "hero.title3": { en: "Is Here", pt: "Está Aqui" },
   "hero.description": {
-    en: "Experience the power of React Server Components, Suspense Streaming, and Server Actions. Watch as different sections load independently without blocking the entire page.",
-    pt: "Experimente o poder de React Server Components, Suspense Streaming e Server Actions. Veja diferentes seções carregando independentemente sem bloquear a página inteira.",
+    en: "Explore a futuristic catalog built with React Server Components, Suspense and Server Actions.",
+    pt: "Explore um catálogo futurista com React Server Components, Suspense e Server Actions.",
   },
   "hero.cta.explore": { en: "Explore Products", pt: "Explorar Produtos" },
   "hero.cta.architecture": { en: "View Architecture", pt: "Ver Arquitetura" },
@@ -35,9 +49,12 @@ export const translations: Translations = {
     pt: "Renderização progressiva com boundaries independentes",
   },
   "tech.serverActions": { en: "Server Actions", pt: "Server Actions" },
-  "tech.serverActions.desc": { en: "Direct mutations without API routes", pt: "Mutações diretas sem rotas de API" },
+  "tech.serverActions.desc": {
+    en: "Server-side product validation",
+    pt: "Validação de produtos no servidor",
+  },
   "tech.latency": { en: "Artificial Latency", pt: "Latência Artificial" },
-  "tech.latency.desc": { en: "Intentional delays to showcase streaming", pt: "Delays intencionais para demonstrar streaming" },
+  "tech.latency.desc": { en: "Optional in development", pt: "Opcional em desenvolvimento" },
 
   "products.featured": { en: "Featured Products", pt: "Produtos em Destaque" },
   "products.featured.desc": { en: "Our most advanced technology", pt: "Nossa tecnologia mais avançada" },
@@ -46,7 +63,10 @@ export const translations: Translations = {
   "products.recommended": { en: "Recommended For You", pt: "Recomendados Para Você" },
   "products.recommended.desc": { en: "Based on your interests", pt: "Baseado nos seus interesses" },
   "products.all": { en: "All Products", pt: "Todos os Produtos" },
-  "products.all.desc": { en: "Explore our complete catalog of futuristic technology", pt: "Explore nosso catálogo completo de tecnologia futurista" },
+  "products.all.desc": {
+    en: "Explore our complete catalog of futuristic technology",
+    pt: "Explore nosso catálogo completo de tecnologia futurista",
+  },
   "products.related": { en: "Related Products", pt: "Produtos Relacionados" },
   "products.related.desc": { en: "More from", pt: "Mais de" },
   "products.onlyLeft": { en: "Only {count} left", pt: "Apenas {count} restantes" },
@@ -60,7 +80,10 @@ export const translations: Translations = {
   "product.shipping.desc": { en: "2-3 business days", pt: "2-3 dias úteis" },
   "product.returns": { en: "30-Day Returns", pt: "Devolução em 30 Dias" },
   "product.returns.desc": { en: "No questions asked", pt: "Sem perguntas" },
-  "product.freeShipping": { en: "Free shipping on orders over $500", pt: "Frete grátis para pedidos acima de $500" },
+  "product.freeShipping": {
+    en: "Free shipping on orders over $500",
+    pt: "Frete grátis para pedidos acima de $500",
+  },
 
   "cart.title": { en: "Shopping Cart", pt: "Carrinho de compras" },
   "cart.empty": { en: "Your cart is empty", pt: "Seu carrinho está vazio" },
@@ -74,10 +97,12 @@ export const translations: Translations = {
   "cart.subtotal": { en: "Subtotal", pt: "Subtotal" },
   "cart.shipping": { en: "Shipping", pt: "Frete" },
   "cart.free": { en: "Free", pt: "Grátis" },
-  "cart.tax": { en: "Tax", pt: "Impostos" },
+  "cart.tax": { en: "Demo tax (10%)", pt: "Imposto simulado (10%)" },
   "cart.total": { en: "Total", pt: "Total" },
-  "cart.checkout": { en: "Checkout", pt: "Finalizar Compra" },
-  "cart.demo": { en: "This is a demo. No actual purchase will be made.", pt: "Isto é uma demo. Nenhuma compra real será realizada." },
+  "cart.demo": {
+    en: "This is a demo. No actual purchase will be made.",
+    pt: "Isto é uma demo. Nenhuma compra real será realizada.",
+  },
   "cart.techNote": {
     en: "Cart state managed client-side via React Context. In production, this would sync with a database via Server Actions.",
     pt: "Estado do carrinho gerenciado no cliente via React Context. Em produção, isso sincronizaria com um banco de dados via Server Actions.",
@@ -94,7 +119,10 @@ export const translations: Translations = {
   "footer.architecture": { en: "Architecture", pt: "Arquitetura" },
   "footer.stack": { en: "Stack", pt: "Stack" },
   "footer.links": { en: "Links", pt: "Links" },
-  "footer.disclaimer": { en: "Built to showcase modern React patterns. Not a real store.", pt: "Construído para demonstrar padrões modernos de React. Não é uma loja real." },
+  "footer.disclaimer": {
+    en: "Built to showcase modern React patterns. Not a real store.",
+    pt: "Construído para demonstrar padrões modernos de React. Não é uma loja real.",
+  },
 
   "about.badge": { en: "Technical Architecture Deep Dive", pt: "Mergulho Profundo na Arquitetura Técnica" },
   "about.title1": { en: "How This", pt: "Como Este" },
@@ -121,11 +149,6 @@ export const translations: Translations = {
   "devMode.tab.performance": { en: "Performance", pt: "Performance" },
   "devMode.challenge": { en: "The Challenge", pt: "O Desafio" },
   "devMode.solution": { en: "The Solution", pt: "A Solução" },
-  "devMode.tradeoffs": { en: "Trade-offs (The Secret Sauce)", pt: "Trade-offs (O Pulo do Gato)" },
-}
-
-export function getTranslation(locale: Locale, key: string) {
-  return translations[key]?.[locale] ?? translations[key]?.en ?? key
-}
-
-
+  "devMode.tradeoffs": { en: "Trade-offs", pt: "Trade-offs" },
+} satisfies Record<string, Record<Locale, string>>
+export type Key = keyof typeof translations

@@ -9,6 +9,7 @@ export function LanguageToggle() {
 
   return (
     <Button
+      aria-label={locale === "en" ? "EN — Português" : "PT — English"}
       variant="ghost"
       size="sm"
       onClick={() => setLocale(locale === "en" ? "pt" : "en")}

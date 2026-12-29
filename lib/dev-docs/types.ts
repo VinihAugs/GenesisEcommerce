@@ -28,5 +28,3 @@ export type DevDocCategory = {
   }
   docs: DevDoc[]
 }
-
-

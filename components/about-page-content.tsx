@@ -21,7 +21,7 @@ export function AboutPageContent() {
       },
       code: `// This component runs entirely on the server
 async function FeaturedProducts() {
-  const products = await db.query('SELECT * FROM products')
+  const products = await getFeaturedProducts()
   return <ProductGrid products={products} />
 }`,
     },
@@ -49,13 +49,13 @@ async function FeaturedProducts() {
         pt: "Server Actions",
       },
       description: {
-        en: "Mutations happen directly via server functions, no API routes needed. The form submits to a server function that runs on the backend.",
-        pt: "Mutações acontecem diretamente via funções do servidor, sem necessidade de rotas de API. O formulário submete para uma função que roda no backend.",
+        en: "The server validates the product ID before the client updates the cart.",
+        pt: "O servidor valida o ID antes de o cliente atualizar o carrinho.",
       },
       code: `'use server'
-async function addToCart(productId: string) {
-  await db.insert('cart_items', { productId })
-  revalidatePath('/')
+async function addToCartAction(id: unknown) {
+ const product = products.find(p => p.id === id)
+ return product && validProduct(product) ? product : null
 }`,
     },
     {
@@ -84,25 +84,25 @@ async function addToCart(productId: string) {
         pt: "Latência Artificial",
       },
       description: {
-        en: "We intentionally add 1.5-3 second delays to database queries to demonstrate streaming. In production, this would be real network latency.",
-        pt: "Adicionamos intencionalmente delays de 1.5-3 segundos nas queries para demonstrar streaming. Em produção, seria latência real de rede.",
+        en: "DEMO_LATENCY=1 enables simulated waits in development.",
+        pt: "DEMO_LATENCY=1 simula esperas em desenvolvimento.",
       },
       code: `async function getFeaturedProducts() {
   await delay(2000) // Intentional delay
-  return db.query('SELECT * FROM products')
+  return products.filter(p => p.featured)
 }`,
     },
     {
       icon: Database,
       title: {
-        en: "Aggressive Caching",
-        pt: "Cache Agressivo",
+        en: "Request memoization",
+        pt: "Memoização por requisição",
       },
       description: {
-        en: "App Router caches rendered routes. After first visit, navigation between pages is instant - the framework serves from cache.",
-        pt: "App Router cacheia rotas renderizadas. Após a primeira visita, navegação entre páginas é instantânea - o framework serve do cache.",
+        en: "The server reads the language cookie per request. Product lookup is shared within the request.",
+        pt: "O servidor lê o idioma a cada requisição e reutiliza a consulta do produto nessa requisição.",
       },
-      code: `Next.js automatically caches static routes, dynamic routes after first visit, and API responses with proper headers`,
+      code: "const lookup = cache(getProductById)",
     },
   ]
 
@@ -119,7 +119,9 @@ async function addToCart(productId: string) {
             <br />
             <span className="text-primary">{t("about.title2")}</span>
           </h1>
-          <p className="max-w-2xl mx-auto text-lg text-muted-foreground text-pretty">{t("about.description")}</p>
+          <p className="max-w-2xl mx-auto text-lg text-muted-foreground text-pretty">
+            {t("about.description")}
+          </p>
         </div>
 
         <div className="space-y-8">
@@ -156,12 +158,12 @@ async function addToCart(productId: string) {
           <div className="bg-card rounded-2xl border border-border p-8 space-y-6">
             <h2 className="text-2xl font-bold">{t("about.cta.title")}</h2>
             <p className="text-muted-foreground max-w-xl mx-auto">{t("about.cta.description")}</p>
-            <Link href="/">
-              <Button size="lg" className="glow-border group">
+            <Button asChild size="lg" className="glow-border group">
+              <Link href="/">
                 {t("about.cta.button")}
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

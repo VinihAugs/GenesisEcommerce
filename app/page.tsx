@@ -16,33 +16,21 @@ export default function HomePage() {
       <TechShowcase />
 
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <HomeSectionHeader
-          titleKey="products.featured"
-          descKey="products.featured.desc"
-          badge="RSC + 2s delay"
-        />
+        <HomeSectionHeader titleKey="products.featured" descKey="products.featured.desc" badge="RSC" />
         <Suspense fallback={<ProductsSkeleton count={3} />}>
           <FeaturedProducts />
         </Suspense>
       </section>
 
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto bg-card/30">
-        <HomeSectionHeader
-          titleKey="products.categories"
-          descKey="products.categories.desc"
-          badge="RSC + 1.5s delay"
-        />
+        <HomeSectionHeader titleKey="products.categories" descKey="products.categories.desc" badge="RSC" />
         <Suspense fallback={<CategoriesSkeleton />}>
           <CategoriesSection />
         </Suspense>
       </section>
 
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <HomeSectionHeader
-          titleKey="products.recommended"
-          descKey="products.recommended.desc"
-          badge="RSC + 3s delay"
-        />
+        <HomeSectionHeader titleKey="products.recommended" descKey="products.recommended.desc" badge="RSC" />
         <Suspense fallback={<ProductsSkeleton count={4} />}>
           <RecommendedProducts />
         </Suspense>
