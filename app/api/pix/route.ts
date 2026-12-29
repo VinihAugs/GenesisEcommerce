@@ -1,122 +1,82 @@
-import { NextRequest, NextResponse } from "next/server"
-import { products } from "@/lib/catalog/mock-data"
-import { totals, validProduct, type Line } from "@/lib/domain"
-import { createHash } from "node:crypto"
-import { portableId, type Decision } from "@/lib/orders"
-import type { Locale } from "@/lib/i18n/types"
+import { NextResponse } from "next/server"
+import { createHash, randomUUID } from "node:crypto"
+import { isIP } from "node:net"
+import { totals } from "@/lib/domain"
+import { uuid, type Decision } from "@/lib/orders"
+import { lifetime, sign, verify, relay, fromCode, localChoice } from "@/lib/pix/session"
+import { cart, InputError, jsonBody, limiter } from "@/lib/pix/input"
+import { sharedStore } from "@/lib/pix/store"
 
-type Session = { total: number; locale: Locale; expires: number }
-const decisions = new Map<string, { decision: Decision; expires: number }>()
-const ttl = 600
-const url = process.env.UPSTASH_REDIS_REST_URL
-const token = process.env.UPSTASH_REDIS_REST_TOKEN
-
-async function redis(...args: (string | number)[]) {
-  const res = await fetch(url!, {
-    method: "POST",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify(args),
-    cache: "no-store",
-    signal: AbortSignal.timeout(5000),
-  })
-  if (!res.ok) throw Error("Store unavailable")
-  const data = await res.json()
-  if (data.error) throw Error("Store unavailable")
-  return data.result as string | null
-}
+declare const GENESIS_PIX_BUILD_KEY: string
+const allow = limiter()
 function reply(body: unknown, status = 200) {
-  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } })
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "private, no-store", ...(status === 429 ? { "Retry-After": "60" } : {}) },
+  })
 }
-function cart(input: unknown) {
-  if (!Array.isArray(input) || !input.length || input.length > products.length) return null
-  const lines: Line[] = []
-  for (const row of input) {
-    const p = products.find((p) => p.id === row?.id)
-    if (
-      !p ||
-      !validProduct(p) ||
-      lines.some((l) => l.id === p.id) ||
-      !Number.isInteger(row.quantity) ||
-      row.quantity < 1 ||
-      row.quantity > p.stock
-    )
-      return null
-    lines.push({ ...p, quantity: row.quantity })
-  }
-  return lines
-}
-// This is a demo relay, not payment authentication.
-function relayCode(id: string, choice: Decision) {
-  return createHash("sha256")
-    .update(id + ":" + choice)
-    .digest("hex")
-    .slice(0, 8)
-    .toUpperCase()
-}
-function portableSession(id: string): Session | null {
-  if (!portableId.test(id)) return null
-  const [, deadline, locale, amount] = id.split(".")
-  const expires = Number(deadline)
-  if (expires > Date.now() + ttl * 1000 + 5000) return null
-  return { expires, locale: locale === "pt" ? "pt" : "en", total: Number(amount) }
-}
-async function handle(req: NextRequest) {
-  const id = req.nextUrl.searchParams.get("id")
+async function handle(req: Request) {
   const post = req.method === "POST"
-  if (post && !req.headers.get("content-type")?.startsWith("application/json")) return reply({}, 415)
-  const body = post ? await req.json().catch(() => null) : null
-  if (Boolean(url) !== Boolean(token)) return reply({}, 503)
-  if (post && id === null) {
-    const lines = cart(body?.items)
-    const locale = body?.locale
-    if (!lines || (locale !== "en" && locale !== "pt")) return reply({}, 400)
-    const key = crypto.randomUUID()
-    const session: Session = {
-      total: totals(lines, locale).finalTotal,
-      locale,
-      expires: Date.now() + ttl * 1000,
-    }
-    if (url) await redis("SET", "pix:" + key, JSON.stringify(session), "EX", ttl)
+  const params = new URL(req.url).searchParams
+  const id = params.get("id")
+  const ip = process.env.VERCEL === "1" ? req.headers.get("x-real-ip") : null
+  const client = ip && isIP(ip) ? createHash("sha256").update(ip).digest("hex") : "local"
+  const key = (post ? "write:" : "read:") + client
+  const budget = post ? 40 : 180
+  if (!allow(key, budget)) return reply({}, 429)
+  if (params.size > 1 || (params.size && (!id || id.length > 128)) || (!post && !id)) return reply({}, 400)
+  if (post && req.headers.get("sec-fetch-site") === "cross-site") return reply({}, 403)
+  const body = post ? await jsonBody(req) : {}
+  const redis = sharedStore(process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN)
+  const secret = process.env.PIX_SESSION_SECRET ?? GENESIS_PIX_BUILD_KEY
+  if (!redis && secret.trim().length < 32) return reply({}, 503)
+  if (redis && post && !(await redis.allow(key, budget))) return reply({}, 429)
+  if (id === null) {
+    const lines = cart(body.items)
+    const locale = body.locale
+    if (!lines || Object.keys(body).length !== 2 || (locale !== "en" && locale !== "pt"))
+      return reply({}, 400)
+    const placed = Date.now()
+    const session = { total: totals(lines, locale).finalTotal, locale, expires: placed + lifetime } as const
+    const sessionId = redis ? randomUUID() : sign(session, secret)
+    if (redis) await redis.create(sessionId, session)
     return reply({
-      id: url ? key : [key, session.expires, locale, session.total].join("."),
+      id: sessionId,
       total: session.total,
-      placed: Date.now(),
+      placed,
       locale,
       items: lines.map(({ id, name, quantity }) => ({ id, name, quantity })),
     })
   }
-  if (!id || (url && !/^[a-f0-9-]{36}$/.test(id))) return reply({}, 400)
-  const session: Session | null = url
-    ? JSON.parse((await redis("GET", "pix:" + id)) ?? "null")
-    : portableSession(id)
-  if (!session || session.expires <= Date.now()) return reply({ status: "expired" })
+  let choice: Decision | undefined
   if (post) {
-    const choice =
-      !url && typeof body?.code === "string"
-        ? (["approved", "denied"] as const).find((d) => relayCode(id, d) === body.code)
-        : body?.decision
-    if (choice !== "approved" && choice !== "denied") return reply({}, 400)
-    // A second device cannot reverse an existing decision.
-    if (url) await redis("SET", "choice:" + id, choice, "NX", "EX", ttl)
-    else if (!decisions.has(id)) {
-      for (const [key, value] of decisions) if (value.expires <= Date.now()) decisions.delete(key)
-      if (decisions.size >= 1000) return reply({}, 429)
-      decisions.set(id, { decision: choice, expires: session.expires })
-    }
+    if (Object.keys(body).length !== 1) return reply({}, 400)
+    if (body.decision === "approved" || body.decision === "denied") choice = body.decision
+    else if (!redis && typeof body.code === "string") choice = fromCode(id, body.code, secret)
+    if (!choice) return reply({}, 400)
   }
-  const status = url ? await redis("GET", "choice:" + id) : decisions.get(id)?.decision
+  const portable = redis ? null : verify(id, secret)
+  const session =
+    redis && uuid.test(id)
+      ? await redis.read(id, choice)
+      : portable
+        ? localChoice(id, portable, choice)
+        : null
+  if (!session || session.expires <= Date.now()) return reply({ status: "expired" })
+  const { decision, total, locale, expires } = session
   return reply({
-    status: status ?? "pending",
-    code: !url && status ? relayCode(id, status as Decision) : undefined,
-    total: session.total,
-    locale: session.locale,
+    status: decision ?? "pending",
+    total,
+    locale,
+    expires,
+    code: !redis && decision ? relay(id, decision, secret) : undefined,
   })
 }
-async function route(req: NextRequest) {
+async function route(req: Request) {
   try {
     return await handle(req)
-  } catch {
-    return reply({}, 503)
+  } catch (e) {
+    return reply({}, e instanceof InputError ? e.status : 503)
   }
 }
 export { route as GET, route as POST }
