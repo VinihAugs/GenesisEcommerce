@@ -10,7 +10,13 @@ Uma vitrine com oito produtos fictícios. O projeto explora como distribuir cons
 
 ## Explore a demo
 
-Filtre por categoria, busque sem acentos e ordene pela tabela de preços ativa. Compartilhe a URL ou abra um produto para ver outros da mesma categoria quando disponíveis. Favorite um item, adicione-o duas vezes e altere a quantidade. A demo limita a quantidade ao estoque fictício e arredonda o imposto simulado de 10% uma vez por subtotal. Não há pagamento, conta ou serviço de pedidos.
+Filtre por categoria, busque sem acentos e ordene pela tabela de preços ativa. Compartilhe a URL ou abra um produto para ver outros da mesma categoria quando disponíveis. Favorite um item, adicione-o duas vezes e altere a quantidade. A demo limita a quantidade ao estoque fictício e arredonda o imposto simulado de 10% uma vez por subtotal. Não há cobrança ou conta real.
+
+### Checkout com Pix simulado
+
+Selecione **Finalizar compra · Pix** e mantenha a aba aberta. Leia o QR com a câmera ou abra o link em outra aba. Quem tiver o link pode aprovar ou recusar a simulação por dez minutos. Vale a primeira decisão. A recusa mantém o carrinho. A aprovação desconta as quantidades compradas e salva até 30 pedidos no navegador de origem, com entrega fictícia em cinco dias. Acesse **Meus pedidos** pelo ícone de pacote. O histórico usa localStorage, não tem valor de comprovante e não é sincronizado entre dispositivos.
+
+Para testar com celular físico, inicie a compra usando um endereço acessível aos dois aparelhos, fora de localhost. A API valida o catálogo e usa memória do processo por padrão. Reiniciar o servidor apaga sessões. Em múltiplas instâncias, inclusive na Vercel, configure juntas `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` apenas no servidor para compartilhar o estado temporário. O QR contém apenas uma URL da demo.
 
 ## Arquitetura
 

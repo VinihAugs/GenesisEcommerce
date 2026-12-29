@@ -10,7 +10,13 @@ A storefront for eight fictional products. The project explores where to put cat
 
 ## Try the demo
 
-Filter by category, search without accents and sort the active price list. Share a filtered URL or open a product to see other items in its category when available. Mark a favorite, add the same item twice and change its quantity. The demo caps quantities at the sample stock and rounds a fictional 10% tax once per subtotal. There is no payment, account or order service.
+Filter by category, search without accents and sort the active price list. Share a filtered URL or open a product to see other items in its category when available. Mark a favorite, add the same item twice and change its quantity. The demo caps quantities at the sample stock and rounds a fictional 10% tax once per subtotal. No real payment or account is involved.
+
+### Simulated Pix checkout
+
+Choose **Checkout · Pix** and keep the tab open. Scan the QR with a camera or open the link in another tab. Anyone with the link can approve or deny this simulation for ten minutes. The first decision wins. Denial leaves the cart intact. Approval removes the purchased quantities and saves up to 30 orders on the originating browser with a simulated five-day delivery estimate. Open **My orders** via the package icon. History uses localStorage and is neither an authoritative receipt nor synchronized across devices.
+
+For a physical phone, start the checkout from an address reachable by both devices, not localhost. The API validates the sample catalog and uses process memory by default. Restarts discard sessions. For multiple instances (including serverless deployments), configure server-only `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` together to share temporary state. Never expose these in client variables. The QR encodes a demo URL, never a bank transfer.
 
 ## Architecture
 
