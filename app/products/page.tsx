@@ -7,10 +7,21 @@ import { ProductsPageHeader } from "@/components/products-page-header"
 import { translations, type Key } from "@/lib/i18n/translations"
 import { requestLocale } from "@/lib/request"
 import { search } from "@/lib/domain"
+import { CatalogView } from "@/components/catalog-view"
+import { SlidersHorizontal, ChevronRight, Search } from "lucide-react"
 import Link from "next/link"
 
 type Params = Record<string, string | string[] | undefined>
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<Params> }) {
+import { Suspense } from "react"
+import Loading from "./catalog-loading"
+export default function ProductsPage(props: { searchParams: Promise<Params> }) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Catalog {...props} />
+    </Suspense>
+  )
+}
+async function Catalog({ searchParams }: { searchParams: Promise<Params> }) {
   const [products, locale, params] = await Promise.all([getAllProducts(), requestLocale(), searchParams])
   const t = (key: Key) => translations[key][locale]
   const read = (key: string) => (typeof params[key] === "string" ? params[key].slice(0, 100) : "")
@@ -25,50 +36,80 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     category ? (categories.get(category)?.en ?? "invalid") : "",
     sort,
   )
-  const field = "rounded-lg border bg-card p-3 w-full"
+
   return (
-    <div className="min-h-screen py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="shell shop-page">
+      <nav className="crumbs">
+        <Link href="/">{t("nav.home")}</Link>
+        <ChevronRight />
+        {t("nav.products")}
+      </nav>
       <ProductsPageHeader />
-      <Form
-        key={JSON.stringify([query, category, sort, locale])}
-        action="/products"
-        className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 items-end"
-      >
-        <label>
-          {t("search")}
-          <input type="search" name="q" maxLength={100} defaultValue={query} className={field} />
-        </label>
-        <label>
-          {t("category")}
-          <select name="category" defaultValue={category} className={field}>
-            <option value="">{t("all")}</option>
-            {Array.from(categories, ([id, c]) => (
-              <option key={id} value={id}>
-                {c[locale]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t("sort")}
-          <select name="sort" defaultValue={sort} className={field}>
-            <option value="">{t("standard")}</option>
-            <option value="asc">{t("asc")}</option>
-            <option value="desc">{t("desc")}</option>
-          </select>
-        </label>
-        <button className="rounded-lg bg-primary text-primary-foreground p-3">{t("search")}</button>
-      </Form>
-      {(query || category || sort) && (
-        <Link href="/products" className="inline-block underline mb-6">
-          {t("clear")}
-        </Link>
-      )}
-      {!result.length && <p role="status">{t("empty")}</p>}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {result.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
+      <div className="catalog">
+        <Form
+          id="filter"
+          key={JSON.stringify([query, category, sort, locale])}
+          action="/products"
+          className="filters"
+        >
+          <div className="filter-heading">
+            <SlidersHorizontal size={16} />
+            {t("filters")}
+            <Link href="/products">{t("clear")}</Link>
+          </div>
+          <label>
+            {t("search")}
+            <input type="search" name="q" id="search" maxLength={100} defaultValue={query} />
+          </label>
+          <fieldset>
+            <legend>{t("category")}</legend>
+            {[["", t("all")] as const, ...Array.from(categories, ([id, c]) => [id, c[locale]] as const)].map(
+              ([id, name]) => (
+                <label key={id}>
+                  <input type="radio" name="category" value={id} defaultChecked={category === id} />
+                  {name}{" "}
+                  <span>
+                    (
+                    {id
+                      ? products.filter((p) => p.category.en === categories.get(id)?.en).length
+                      : products.length}
+                    )
+                  </span>
+                </label>
+              ),
+            )}
+          </fieldset>
+          <button className="buy">
+            <Search size={16} />
+            {t("apply")}
+          </button>
+        </Form>
+        <CatalogView
+          count={result.length}
+          sort={
+            <label className="sort">
+              {t("sort")}
+              <select form="filter" key={sort} name="sort" defaultValue={sort}>
+                <option value="">{t("standard")}</option>
+                <option value="asc">{t("asc")}</option>
+                <option value="desc">{t("desc")}</option>
+              </select>
+            </label>
+          }
+        >
+          {!result.length && (
+            <div className="empty-panel col-span-full">
+              <Search />
+              <p role="status">{t("empty")}</p>
+              <Link href="/products" className="quiet">
+                {t("clear")}
+              </Link>
+            </div>
+          )}
+          {result.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </CatalogView>
       </div>
     </div>
   )

@@ -21,23 +21,25 @@ export default function Orders() {
   const orders = readOrders(raw ?? null)
   const dates = new Intl.DateTimeFormat(locale === "pt" ? "pt-BR" : "en-US", { dateStyle: "medium" })
   return (
-    <section className="max-w-3xl mx-auto py-12 px-5 space-y-5">
+    <section className="history max-w-3xl mx-auto py-12 px-5 space-y-5">
       <h1 className="text-3xl font-bold">{t("orders")}</h1>
       <p className="text-muted-foreground">{t("localOnly")}</p>
       {!orders.length && (
-        <p role="status">{t(raw === undefined ? "loading" : raw === null ? "saveError" : "emptyOrders")}</p>
+        <p className="empty-panel" role="status">
+          {t(raw === undefined ? "loading" : raw === null ? "saveError" : "emptyOrders")}
+        </p>
       )}
       {orders.map((order) => (
         <article key={order.id} className="rounded-xl border bg-card p-5 space-y-4 break-words">
-          <h2 className="font-semibold text-primary">
+          <h2 className="stamp">
             {t("approved")} · #{order.id.slice(0, 8)}
           </h2>
           <p>
-            {dates.format(order.placed)} · {money(order.total, order.locale)}
+            {dates.format(order.placed)} <strong>{money(order.total, order.locale)}</strong>
           </p>
           <ul className="divide-y">
             {order.items.map((item) => (
-              <li className="py-2" key={item.id}>
+              <li className="py-3" key={item.id}>
                 {item.quantity} ×{" "}
                 <Link className="hover:underline" href={"/products/" + encodeURIComponent(item.id)}>
                   {item.name[locale]}
@@ -50,7 +52,7 @@ export default function Orders() {
           </p>
         </article>
       ))}
-      <Link className="inline-block underline" href="/products">
+      <Link className="buy" href="/products">
         {t("nav.products")}
       </Link>
     </section>

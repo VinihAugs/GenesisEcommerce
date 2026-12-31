@@ -3,38 +3,33 @@ import { HeroSection } from "@/components/home/hero-section"
 import { FeaturedProducts } from "@/components/home/featured-products"
 import { RecommendedProducts } from "@/components/home/recommended-products"
 import { CategoriesSection } from "@/components/home/categories-section"
-import { TechShowcase } from "@/components/home/tech-showcase"
 import { ProductsSkeleton } from "@/components/skeletons/products-skeleton"
 import { CategoriesSkeleton } from "@/components/skeletons/categories-skeleton"
 import { HomeSectionHeader } from "@/components/home/section-header"
-
 export default function HomePage() {
   return (
-    <div className="min-h-screen">
+    <>
       <HeroSection />
-
-      <TechShowcase />
-
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <HomeSectionHeader titleKey="products.featured" descKey="products.featured.desc" badge="RSC" />
-        <Suspense fallback={<ProductsSkeleton count={3} />}>
-          <FeaturedProducts />
-        </Suspense>
-      </section>
-
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto bg-card/30">
-        <HomeSectionHeader titleKey="products.categories" descKey="products.categories.desc" badge="RSC" />
-        <Suspense fallback={<CategoriesSkeleton />}>
-          <CategoriesSection />
-        </Suspense>
-      </section>
-
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <HomeSectionHeader titleKey="products.recommended" descKey="products.recommended.desc" badge="RSC" />
-        <Suspense fallback={<ProductsSkeleton count={4} />}>
-          <RecommendedProducts />
-        </Suspense>
-      </section>
-    </div>
+      <div className="shell collections">
+        <section>
+          <HomeSectionHeader titleKey="products.featured" />
+          <Suspense fallback={<ProductsSkeleton count={3} />}>
+            <FeaturedProducts />
+          </Suspense>
+        </section>
+        <section id="categories">
+          <HomeSectionHeader titleKey="products.categories" />
+          <Suspense fallback={<CategoriesSkeleton />}>
+            <CategoriesSection />
+          </Suspense>
+        </section>
+        <section>
+          <HomeSectionHeader titleKey="products.recommended" />
+          <Suspense fallback={<ProductsSkeleton count={4} />}>
+            <RecommendedProducts />
+          </Suspense>
+        </section>
+      </div>
+    </>
   )
 }

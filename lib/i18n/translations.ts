@@ -1,6 +1,54 @@
 import type { Locale } from "@/lib/i18n/types"
 
 export const translations = {
+  saved: { en: "Favorites", pt: "Favoritos" },
+  sessionHint: { en: "Saved until you reload this page.", pt: "Disponíveis até recarregar a página." },
+  emptySaved: {
+    en: "Tap the heart on a product to save it here.",
+    pt: "Toque no coração de um produto para salvá-lo aqui.",
+  },
+  viewAll: { en: "View all", pt: "Ver todos" },
+  groups: { en: "Categories", pt: "Categorias" },
+  collection: { en: "Genesis collection", pt: "Coleção Genesis" },
+  leadOne: { en: "Take your setup", pt: "Eleve seu setup" },
+  leadTwo: { en: "to the next level.", pt: "ao próximo nível." },
+  intro: {
+    en: "Discover neural interfaces, quantum computing and wearables for your next setup.",
+    pt: "Descubra interfaces neurais, computação quântica e vestíveis para o seu setup.",
+  },
+  computing: { en: "Explore computing", pt: "Explorar computação" },
+  stockHint: { en: "See stock by product", pt: "Estoque por produto" },
+  pixLabel: { en: "Simulated Pix", pt: "Pix simulado" },
+  pixHint: { en: "No real charges", pt: "Sem cobrança real" },
+  orderHint: { en: "Stored in this browser", pt: "Salvos neste navegador" },
+  demoNotice: {
+    en: "Demo store · Fictional catalog and simulated purchases",
+    pt: "Loja demonstrativa · Catálogo fictício e compras simuladas",
+  },
+  filters: { en: "Filters", pt: "Filtros" },
+  results: { en: "Results", pt: "Resultados" },
+  apply: { en: "Apply filters", pt: "Aplicar filtros" },
+  quantity: { en: "Quantity", pt: "Quantidade" },
+  stock: { en: "in stock", pt: "em estoque" },
+  soldOut: { en: "Out of stock", pt: "Esgotado" },
+  zoom: { en: "Enlarge image", pt: "Ampliar imagem" },
+  close: { en: "Close", pt: "Fechar" },
+  pay: { en: "Payment", pt: "Pagamento" },
+  timeLeft: { en: "Time remaining", pt: "Tempo restante" },
+  summary: { en: "Order summary", pt: "Resumo do pedido" },
+  grid: { en: "Grid view", pt: "Visualização em grade" },
+  list: { en: "List view", pt: "Visualização em lista" },
+  limit: { en: "Stock limit reached", pt: "Limite de estoque atingido" },
+  allItems: { en: "All products", pt: "Todos os produtos" },
+  more: { en: "Explore more", pt: "Explore também" },
+  flow: {
+    en: "Catalog → cart → simulated Pix → local history",
+    pt: "Catálogo → carrinho → Pix simulado → histórico local",
+  },
+  devHint: {
+    en: "The catalog streams from the server. A Server Action validates each item before the browser updates the cart. Pix uses a temporary session. Favorites reset on reload and orders stay in this browser.",
+    pt: "O catálogo chega em blocos do servidor. Uma Server Action valida cada item antes da atualização do carrinho no navegador. O Pix usa uma sessão temporária. Favoritos são apagados ao recarregar e pedidos ficam neste navegador.",
+  },
   qrAlt: { en: "QR link to review the Pix simulation", pt: "QR Code para revisar o Pix simulado" },
   resume: { en: "Resume checkout", pt: "Retomar compra" },
   relayHelp: {
@@ -116,7 +164,7 @@ export const translations = {
   "products.featured.desc": { en: "Our most advanced technology", pt: "Nossa tecnologia mais avançada" },
   "products.categories": { en: "Browse Categories", pt: "Explorar Categorias" },
   "products.categories.desc": { en: "Explore our product lines", pt: "Explore nossas linhas de produtos" },
-  "products.recommended": { en: "Recommended For You", pt: "Recomendados Para Você" },
+  "products.recommended": { en: "Recommended products", pt: "Produtos recomendados" },
   "products.recommended.desc": { en: "Based on your interests", pt: "Baseado nos seus interesses" },
   "products.all": { en: "All Products", pt: "Todos os Produtos" },
   "products.all.desc": {

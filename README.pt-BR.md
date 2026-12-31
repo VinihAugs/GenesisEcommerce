@@ -4,6 +4,8 @@
 
 Uma vitrine com oito produtos fictícios. O projeto explora como distribuir consultas ao catálogo, preferências e regras do carrinho no Next.js. Abra Bastidores para conhecer as decisões. A publicação pode diferir deste build local.
 
+[Relatório do redesign e galeria desktop/mobile](docs/redesign/README.md)
+
 ![Desktop](docs/desktop.png)
 
 <img src="docs/mobile.png" width="260" alt="Página inicial no celular">

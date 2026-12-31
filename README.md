@@ -4,6 +4,8 @@
 
 A storefront for eight fictional products. The project explores where to put catalog queries, preference handling and cart rules in Next.js. Open Dev Mode to inspect the trade-offs. The public deployment may differ from this local build.
 
+[Redesign report and desktop/mobile gallery](docs/redesign/README.md)
+
 ![Desktop](docs/desktop.png)
 
 <img src="docs/mobile.png" width="260" alt="Mobile home page">

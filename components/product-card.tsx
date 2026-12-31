@@ -1,88 +1,45 @@
 "use client"
-
 import Image from "next/image"
 import Link from "next/link"
 import { Star } from "lucide-react"
-import { AddToCartButton } from "@/components/add-to-cart-button"
-import { FavoriteButton } from "@/components/favorite-button"
+import { AddToCartButton } from "./add-to-cart-button"
+import { FavoriteButton } from "./favorite-button"
 import type { Product } from "@/lib/data"
 import { useI18n } from "@/lib/i18n"
-
-type ProductCardProps = {
-  product: Product
-  variant?: "default" | "compact"
-}
-
-export function ProductCard({ product, variant = "default" }: ProductCardProps) {
-  const isCompact = variant === "compact"
-  const { t, locale, formatPrice, getLocalizedText } = useI18n()
-
-  const productName = getLocalizedText(product.name)
-  const productDescription = getLocalizedText(product.description)
-  const productCategory = getLocalizedText(product.category)
-  const formattedPrice = formatPrice(product.price, product.priceBRL)
-
+export function ProductCard({ product: p }: { product: Product; variant?: "default" | "compact" }) {
+  const { t, locale, formatPrice } = useI18n()
   return (
-    <div className="group relative bg-card rounded-xl border border-border overflow-hidden hover:border-primary/50 transition-all hover:shadow-lg hover:shadow-primary/5 h-full flex flex-col">
-      <Link href={`/products/${product.id}`} className="block">
-        <div className={`relative overflow-hidden ${isCompact ? "aspect-square" : "aspect-[4/3]"}`}>
+    <div className="product">
+      <Link className="product-link" href={"/products/" + p.id}>
+        <div className="photo">
           <Image
-            src={product.image || "/placeholder.svg"}
-            alt={productName}
+            src={p.image}
+            alt=""
             fill
-            sizes="(min-width:1024px) 380px, (min-width:768px) 50vw, 100vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
+            sizes="(min-width:1100px) 390px,(min-width:600px) 45vw, 95vw"
+            className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
-
-          {product.stock < 10 && (
-            <div className="absolute top-3 left-3 bg-accent text-accent-foreground text-xs font-bold px-2 py-1 rounded-full">
-              {locale === "en" ? `Only ${product.stock} left` : `Apenas ${product.stock} restantes`}
-            </div>
-          )}
+        </div>
+        <div className="info">
+          <small>{p.category[locale]}</small>
+          <h3>{p.name[locale]}</h3>
         </div>
       </Link>
-
-      <div className="absolute top-3 right-3">
-        <FavoriteButton productId={product.id} name={productName} />
-      </div>
-
-      <div className="p-4 flex flex-col gap-3 flex-1">
+      <FavoriteButton productId={p.id} name={p.name[locale]} />
+      <div className="price-row">
         <div>
-          <p className="text-xs text-primary font-medium mb-1">{productCategory}</p>
-          <Link href={`/products/${product.id}`}>
-            <h3
-              className={`font-semibold hover:text-primary transition-colors ${
-                isCompact ? "text-sm line-clamp-1" : "text-lg line-clamp-2"
-              }`}
-            >
-              {productName}
-            </h3>
-          </Link>
+          <strong>{formatPrice(p.price, p.priceBRL)}</strong>
+          <p>
+            <Star size={14} fill="currentColor" />
+            {p.rating}
+            <span>
+              ({p.reviews.toLocaleString(locale)}
+              <span className="sr-only"> {t("products.reviews")}</span>)
+            </span>
+            <span>{p.stock ? p.stock + " " + t("stock") : t("soldOut")}</span>
+          </p>
         </div>
-
-        {!isCompact && <p className="text-sm text-muted-foreground line-clamp-2">{productDescription}</p>}
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1">
-            <Star className="h-4 w-4 fill-primary text-primary" />
-            <span className="text-sm font-medium">{product.rating}</span>
-          </div>
-          <span className="text-xs text-muted-foreground">
-            ({product.reviews.toLocaleString(locale === "pt" ? "pt-BR" : "en-US")} {t("products.reviews")})
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-3 pt-2 border-t border-border mt-auto">
-          <div className="min-w-0">
-            <span className="text-2xl font-bold">{formattedPrice}</span>
-          </div>
-          <AddToCartButton
-            product={product}
-            variant={isCompact ? "icon" : "default"}
-            className={isCompact ? undefined : "w-full"}
-          />
-        </div>
+        <AddToCartButton product={p} variant="icon" />
       </div>
     </div>
   )

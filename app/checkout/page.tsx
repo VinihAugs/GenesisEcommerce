@@ -20,6 +20,24 @@ import {
   type Order,
 } from "@/lib/orders"
 import { Button } from "@/components/ui/button"
+function Countdown({ deadline }: { deadline: number }) {
+  const [seconds, set] = useState<number>()
+  const { t } = useI18n()
+  useEffect(() => {
+    const tick = () => set(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)))
+    tick()
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [deadline])
+  return (
+    <p className="countdown" role="timer">
+      {t("timeLeft")} ·{" "}
+      {seconds === undefined
+        ? "--:--"
+        : String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0")}
+    </p>
+  )
+}
 export default function Checkout() {
   const { t, locale } = useI18n()
   const { settle, ready } = useCart()
@@ -28,6 +46,7 @@ export default function Checkout() {
   const [warning, warn] = useState<"saveError" | "retrying">()
   const confirm = useRef<(code: string) => void>(() => {})
   const [badCode, setBadCode] = useState(false)
+  const [expires, setExpires] = useState<number>()
   const [busy, setBusy] = useState(false)
   useEffect(() => {
     if (!ready) return
@@ -52,6 +71,7 @@ export default function Checkout() {
           throw Error("Order mismatch")
         failures = 0
         warn(undefined)
+        if (result.status === "pending") setExpires(result.expires)
         setStatus(result.status)
         if (result.status !== "pending") {
           stopped = true
@@ -141,33 +161,53 @@ export default function Checkout() {
   }, [settle, ready])
   const link = order ? window.location.origin + "/pix/" + order.id : ""
   return (
-    <section className="max-w-lg mx-auto px-4 py-6 text-center">
-      <div className="border rounded-2xl bg-card p-5 space-y-4">
-        <p className="text-primary text-sm">{t("sim")}</p>
-        {order && (
-          <div className="text-sm text-muted-foreground">
-            <p>#{order.id.slice(0, 8)}</p>
-            <ul>
-              {order.items.map((i) => (
-                <li key={i.id}>
-                  {i.quantity} × {i.name[locale]}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {status === "approved" ? (
-          <CircleCheck className="mx-auto text-primary size-12" />
-        ) : status === "denied" ? (
-          <CircleX className="mx-auto text-destructive size-12" />
-        ) : null}
-        <h1 aria-live="polite" className="text-2xl font-bold">
-          {t(status)}
-        </h1>
-        {order && <p className="text-3xl font-bold">{money(order.total, order.locale)}</p>}
-        {warning && <p role="alert">{t(warning)}</p>}
+    <section
+      className={
+        "payment shell " +
+        (status === "pending" ? "pending" : status === "approved" ? "settled approved" : "settled")
+      }
+    >
+      <div className="steps" aria-hidden="true">
+        <span>1</span>
+        {t("cart.title")}
+        <i />
+        <span>2</span>
+        {t("pay")}
+        <i />
+        <span>3</span>
+        {t("orders")}
+      </div>
+      <div className="payment-layout">
+        <div className="payment-info">
+          <p className="stamp">{t("sim")}</p>
+          {order && (
+            <div className="receipt">
+              <p>#{order.id.slice(0, 8)}</p>
+              <ul>
+                {order.items.map((i) => (
+                  <li key={i.id}>
+                    {i.quantity} × {i.name[locale]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {status === "approved" ? (
+            <CircleCheck className="mx-auto text-primary size-12" />
+          ) : status === "denied" ? (
+            <CircleX className="mx-auto text-destructive size-12" />
+          ) : null}
+          <h1 aria-live="polite" className="text-2xl font-bold">
+            {t(status)}
+          </h1>
+          {order && <p className="text-3xl font-bold">{money(order.total, order.locale)}</p>}
+          {warning && <p role="alert">{t(warning)}</p>}
+          {status === "pending" && <p className="text-muted-foreground">{t("scan")}</p>}
+        </div>
         {status === "pending" && (
-          <>
+          <div className="payment-code">
+            {" "}
+            {expires !== undefined && <Countdown deadline={expires} />}
             <QRCodeSVG
               value={link}
               size={224}
@@ -177,7 +217,6 @@ export default function Checkout() {
               aria-label={t("qrAlt")}
               className="mx-auto rounded-lg max-w-full h-auto"
             />
-            <p className="text-sm text-muted-foreground">{t("scan")}</p>
             {["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && (
               <p className="text-sm">{t("loopback")}</p>
             )}
@@ -215,17 +254,24 @@ export default function Checkout() {
                 {badCode && <p role="alert">{t("wrongCode")}</p>}
               </form>
             )}
-          </>
+          </div>
         )}
-        {status === "approved" ? (
-          <Button asChild>
-            <Link href="/orders">{t("orders")}</Link>
-          </Button>
-        ) : (
-          <Link href="/cart" className="block underline">
-            {t("backCart")}
-          </Link>
-        )}
+        <div className="payment-links">
+          {status === "approved" ? (
+            <>
+              <Link href="/orders" className="quiet">
+                {t("orders")}
+              </Link>
+              <Link className="buy" href="/products">
+                {t("cart.continue")}
+              </Link>
+            </>
+          ) : (
+            <Link href="/cart" className="block underline">
+              {t("backCart")}
+            </Link>
+          )}
+        </div>
       </div>
     </section>
   )

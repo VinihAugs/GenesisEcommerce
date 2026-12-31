@@ -1,85 +1,91 @@
 "use client"
-
-import { useTheme } from "next-themes"
 import Link from "next/link"
-import { Zap, SunMoon, Package } from "lucide-react"
-import { CartButton } from "./cart-button"
-import { Button } from "@/components/ui/button"
-import { LanguageToggle } from "./language-toggle"
+import { usePathname } from "next/navigation"
+import { Heart, Search, Package, Moon, Sun, ChevronDown, CodeXml } from "lucide-react"
+import { useTheme } from "next-themes"
+import { useRef } from "react"
 import { useI18n } from "@/lib/i18n"
+import { Brand } from "./brand"
+import { CartButton } from "./cart-button"
+import { LanguageToggle } from "./language-toggle"
+import { useFavorites } from "./favorite-button"
+import type { Category } from "@/lib/data"
 
-export function Header() {
-  const { theme, setTheme } = useTheme()
-  const { t } = useI18n()
-
+export function Header({ categories }: { categories: Pick<Category, "id" | "name">[] }) {
+  const { theme, setTheme } = useTheme(),
+    { t, locale } = useI18n(),
+    path = usePathname(),
+    { ids } = useFavorites()
+  const menu = useRef<HTMLDetailsElement>(null)
+  function close() {
+    if (menu.current) menu.current.open = false
+  }
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="relative">
-              <Zap className="hidden min-[370px]:block h-8 w-8 text-primary transition-all group-hover:scale-110" />
-              <div className="absolute inset-0 blur-lg bg-primary/50 opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            <span className="text-lg sm:text-xl font-bold tracking-tight glow-text">
-              Gene<span className="text-primary">S</span>iS
-            </span>
+    <header className="mast">
+      <div className="shell nav-layout">
+        <Brand />
+        <nav aria-label={locale === "pt" ? "Principal" : "Main"}>
+          <Link aria-current={path === "/" ? "page" : undefined} href="/">
+            {t("nav.home")}
           </Link>
-
-          <nav className="hidden md:flex items-center gap-6">
-            <Link
-              href="/"
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-            >
-              {t("nav.home")}
-            </Link>
-            <Link
-              href="/products"
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-            >
-              {t("nav.products")}
-            </Link>
-            <Link
-              href="/about"
-              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
-            >
-              {t("nav.about")}
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-1">
-            <LanguageToggle />
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label={t("theme")}
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            >
-              <SunMoon />
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="hidden md:inline-flex gap-2 border-primary/30 hover:border-primary hover:bg-primary/10"
-            >
-              <Link href="/dev-mode">{t("nav.devMode")}</Link>
-            </Button>
-            <Button asChild variant="ghost" size="icon">
-              <Link href="/orders" aria-label={t("orders")} title={t("orders")}>
-                <Package />
+          <Link aria-current={path.startsWith("/products") ? "page" : undefined} href="/products">
+            {t("nav.products")}
+          </Link>
+          <details
+            ref={menu}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) close()
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                close()
+                menu.current?.querySelector("summary")?.focus()
+              }
+            }}
+          >
+            <summary>
+              {t("groups")}
+              <ChevronDown size={14} />
+            </summary>
+            <div>
+              {categories.map((c) => (
+                <Link key={c.id} href={"/products?category=" + c.id} onClick={close}>
+                  {c.name[locale]}
+                </Link>
+              ))}
+              <Link href="/#categories" onClick={close}>
+                {t("products.categories")}
               </Link>
-            </Button>
-            <CartButton />
-          </div>
+            </div>
+          </details>
+          <Link href="/dev-mode" aria-current={path === "/dev-mode" ? "page" : undefined}>
+            <CodeXml size={16} />
+            {t("nav.devMode")}
+          </Link>
+        </nav>
+        <div className="utilities">
+          <Link href="/products#search" aria-label={t("search")} title={t("search")}>
+            <Search />
+          </Link>
+          <Link href="/favorites" aria-label={t("saved")} title={t("saved")}>
+            <Heart className={ids.length ? "fill-primary text-primary" : ""} />
+          </Link>
+          <Link href="/orders" aria-label={t("orders")} title={t("orders")}>
+            <Package />
+          </Link>
+          <CartButton />
+          <LanguageToggle />
+          <button
+            type="button"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label={t("theme")}
+            title={t("theme")}
+          >
+            <Moon className="dark:hidden" />
+            <Sun className="hidden dark:block" />
+          </button>
         </div>
       </div>
-      <nav className="md:hidden flex justify-around text-sm pb-3">
-        <Link href="/">{t("nav.home")}</Link>
-        <Link href="/products">{t("nav.products")}</Link>
-        <Link href="/about">{t("nav.about")}</Link>
-        <Link href="/dev-mode">{t("nav.devMode")}</Link>
-      </nav>
     </header>
   )
 }
