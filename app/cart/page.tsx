@@ -34,9 +34,9 @@ export default function CartPage() {
   if (!ready) return <p role="status">{t("loading")}</p>
   if (items.length === 0) {
     return (
-      <div className="min-h-screen py-12">
+      <div className="cart-page py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center py-20 space-y-6">
+          <div className="empty-panel">
             <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-muted">
               <ShoppingBag className="h-10 w-10 text-muted-foreground" />
             </div>
@@ -44,7 +44,7 @@ export default function CartPage() {
             {resume}
             <p className="text-muted-foreground max-w-md mx-auto">{t("cart.empty.desc")}</p>
             <Button asChild size="lg" className="glow-border">
-              <Link href="/">
+              <Link href="/products">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 {t("cart.continue")}
               </Link>
@@ -56,19 +56,19 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen py-12">
+    <div className="cart-page py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap gap-4 items-center justify-between mb-8">
           <div>
             <Link
-              href="/"
+              href="/products"
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-2"
             >
               <ArrowLeft className="h-4 w-4" />
               {t("cart.continue")}
             </Link>
             <h1 className="text-3xl font-bold glow-text">{t("cart.title")}</h1>
-            <p className="text-muted-foreground mt-1">
+            <p aria-live="polite" className="text-muted-foreground mt-1">
               {count} {count === 1 ? "item" : locale === "pt" ? "itens" : "items"}{" "}
               {locale === "en" ? "in your cart" : "no seu carrinho"}
             </p>
@@ -93,7 +93,7 @@ export default function CartPage() {
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col sm:flex-row gap-4 bg-card rounded-xl border border-border p-4 hover:border-primary/30 transition-colors"
+                  className="cart-line flex flex-col sm:flex-row gap-4 bg-card rounded-xl border border-border p-4 hover:border-primary/30 transition-colors"
                 >
                   <Link
                     href={`/products/${item.id}`}
@@ -110,11 +110,11 @@ export default function CartPage() {
 
                   <div className="flex-1 min-w-0">
                     <Link href={`/products/${item.id}`}>
-                      <h2 className="font-semibold hover:text-primary transition-colors truncate">
-                        {itemName}
-                      </h2>
+                      <h2 className="font-semibold hover:text-primary transition-colors">{itemName}</h2>
                     </Link>
-                    <p className="text-lg font-bold mt-1">{formatPrice(item.price, item.priceBRL)}</p>
+                    <p className="text-lg font-bold mt-1 text-primary">
+                      {formatPrice(item.price, item.priceBRL)}
+                    </p>
 
                     <div className="flex items-center gap-3 mt-3">
                       <div className="flex items-center gap-2 bg-muted rounded-lg p-1">
@@ -153,7 +153,9 @@ export default function CartPage() {
 
                   <div className="text-right">
                     <p className="text-sm text-muted-foreground">{t("cart.subtotal")}</p>
-                    <p className="text-xl font-bold">{money(itemSubtotal, locale)}</p>
+                    <p className="text-xl font-bold" aria-live="polite">
+                      {money(itemSubtotal, locale)}
+                    </p>
                   </div>
                 </div>
               )
@@ -161,7 +163,7 @@ export default function CartPage() {
           </div>
 
           <div className="lg:col-span-1">
-            <div className="bg-card rounded-xl border border-border p-6 sticky top-24">
+            <div className="summary bg-card rounded-xl border border-border p-6 sticky top-24">
               <h2 className="text-xl font-bold mb-6">
                 {locale === "en" ? "Order Summary" : "Resumo do Pedido"}
               </h2>
@@ -185,7 +187,9 @@ export default function CartPage() {
 
               <div className="flex justify-between items-center mb-6">
                 <span className="text-lg font-bold">{t("cart.total")}</span>
-                <span className="text-2xl font-bold glow-text">{money(finalTotal, locale)}</span>
+                <span aria-live="polite" className="text-2xl font-bold text-primary">
+                  {money(finalTotal, locale)}
+                </span>
               </div>
 
               {resume ?? <CheckoutButton />}

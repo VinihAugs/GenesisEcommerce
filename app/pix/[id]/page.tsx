@@ -47,8 +47,8 @@ function Payment({ id }: { id: string }) {
     }
   }
   return (
-    <section className="max-w-md mx-auto py-10 px-5 text-center space-y-6">
-      <p className="text-primary">{t("sim")}</p>
+    <section className="phone-payment space-y-6">
+      <p className="stamp">{t("sim")}</p>
       <p className="text-sm text-muted-foreground">#{id.slice(0, 8)}</p>
       <h1 className="font-bold text-3xl" aria-live="polite">
         {t(!data ? (error ? "failed" : "loading") : data.status === "pending" ? "choose" : data.status)}

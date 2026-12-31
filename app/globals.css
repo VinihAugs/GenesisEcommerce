@@ -1,39 +1,49 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./store.css";
+@import "./shopping.css";
+@import "./responsive.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.08 0.01 260);
-  --foreground: oklch(0.95 0.01 260);
-  --card: oklch(0.12 0.015 260);
-  --card-foreground: oklch(0.95 0.01 260);
-  --popover: oklch(0.1 0.015 260);
-  --popover-foreground: oklch(0.95 0.01 260);
-  --primary: oklch(0.75 0.15 195);
-  --primary-foreground: oklch(0.1 0.01 260);
-  --secondary: oklch(0.18 0.02 260);
-  --secondary-foreground: oklch(0.9 0.01 260);
-  --muted: oklch(0.15 0.015 260);
-  --muted-foreground: oklch(0.76 0.02 260);
-  --accent: oklch(0.7 0.18 330);
-  --accent-foreground: oklch(0.1 0.01 260);
-  --destructive: oklch(0.72 0.18 25);
-  --destructive-foreground: oklch(0.95 0.01 260);
-  --border: oklch(0.25 0.03 260);
-  --input: oklch(0.18 0.02 260);
-  --ring: oklch(0.75 0.15 195);
-  --chart-1: oklch(0.75 0.15 195);
-  --chart-2: oklch(0.7 0.18 330);
-  --chart-3: oklch(0.65 0.15 145);
-  --chart-4: oklch(0.7 0.12 60);
-  --chart-5: oklch(0.6 0.2 280);
-  --radius: 0.5rem;
-  --glow: oklch(0.75 0.15 195 / 0.4);
-  --glow-accent: oklch(0.7 0.18 330 / 0.4);
+  --background: #060b11;
+  --foreground: #f4f7fa;
+  --card: #0e1924;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #00e5f5;
+  --primary-foreground: #001419;
+  --secondary: #172737;
+  --secondary-foreground: var(--foreground);
+  --muted: #152432;
+  --muted-foreground: #a6b8ca;
+  --accent: #37e8f6;
+  --accent-foreground: #04141e;
+  --destructive: #ff8d97;
+  --destructive-foreground: #17101a;
+  --border: #263746;
+  --input: #344c60;
+  --ring: var(--primary);
+  --radius: 0.65rem;
+  --panel-shadow: 0 16px 36px #0002;
+  --action-shadow: 0 4px 20px #00e5ff1c;
+  --control-hover: #6ff5ff;
+  --gutter: clamp(16px, 5vw, 72px);
+  --block: clamp(36px, 4vw, 60px);
+  --title: clamp(1.75rem, 3vw, 2.45rem);
+  --section-title: clamp(1.4rem, 2.1vw, 1.85rem);
+  --success: #63dec5;
+  --rating: #ffcf45;
+  --photo: #070e16;
 }
-
 .light {
+  --success: #00624c;
+  --rating: #925000;
+  --control-hover: #004954;
+  --panel-shadow: 0 12px 36px #1845610c;
+
   --background: #f7fafc;
   --foreground: #101627;
   --card: white;
@@ -113,54 +123,13 @@
   }
 }
 
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 20px var(--glow);
-  }
-  50% {
-    box-shadow:
-      0 0 40px var(--glow),
-      0 0 60px var(--glow);
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
 .animate-shimmer {
   animation: shimmer 2s infinite;
-  background: linear-gradient(90deg, transparent, oklch(0.75 0.15 195 / 0.1), transparent);
+  background: linear-gradient(90deg, transparent, #83c8d917, transparent);
   background-size: 200% 100%;
 }
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.glow-border {
-  box-shadow:
-    0 0 15px var(--glow),
-    inset 0 0 15px oklch(0.75 0.15 195 / 0.1);
-}
-
-.glow-text {
-  text-shadow: 0 0 20px var(--glow);
-}
-
 html {
-  scroll-padding-top: 7rem;
+  scroll-padding-top: 9rem;
 }
 :focus-visible {
   outline: 3px solid var(--ring);

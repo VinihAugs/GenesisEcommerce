@@ -1,3 +1,4 @@
+import { categories } from "@/lib/catalog/mock-data"
 import "./globals.css"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
@@ -8,7 +9,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { requestLocale } from "@/lib/request"
 export async function generateMetadata() {
   const pt = (await requestLocale()) === "pt"
-  const title = "GenesiS Ecommerce"
+  const title = "Genesis Ecommerce"
   const description = pt
     ? "Catálogo demonstrativo de tecnologia futurista com React e Next.js."
     : "A futuristic technology catalog demonstrating React and Next.js."
@@ -31,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <a className="sr-only focus:not-sr-only" href="#main">
                   {locale === "pt" ? "Ir ao conteúdo" : "Skip to content"}
                 </a>
-                <Header />
+                <Header categories={categories.map(({ id, name }) => ({ id, name }))} />
                 <main id="main" className="flex-1">
                   {children}
                 </main>

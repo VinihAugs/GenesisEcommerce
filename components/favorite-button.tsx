@@ -17,10 +17,14 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     </Favorites.Provider>
   )
 }
-export function FavoriteButton({ productId, name }: { productId: string; name: string }) {
-  const { t } = useI18n()
+export function useFavorites() {
   const value = useContext(Favorites)
   if (!value) throw Error("Missing FavoritesProvider")
+  return value
+}
+export function FavoriteButton({ productId, name }: { productId: string; name: string }) {
+  const { t } = useI18n()
+  const value = useFavorites()
   const pressed = value.ids.includes(productId)
   return (
     <Button
@@ -29,7 +33,7 @@ export function FavoriteButton({ productId, name }: { productId: string; name: s
       onClick={() => value.toggle(productId)}
       size="icon"
       variant="ghost"
-      className="bg-background/90 hover:bg-background"
+      className="heart"
     >
       <Heart className={pressed ? "fill-accent text-accent" : ""} />
     </Button>

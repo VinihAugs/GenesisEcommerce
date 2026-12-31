@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { ChevronRight } from "lucide-react"
 import { useI18n, type Locale } from "@/lib/i18n"
@@ -94,8 +95,13 @@ export function DevModeContent() {
         <p className="text-muted-foreground">{t("devMode.subtitle")}</p>
       </div>
 
+      <aside className="dev-flow">
+        <Link href="/about">{t("nav.about")} ↗</Link>
+        <h2>{t("flow")}</h2>
+        <p>{t("devHint")}</p>
+      </aside>
       <div className="border-b border-border mb-6">
-        <div className="flex overflow-x-auto gap-1 pb-2">
+        <div className="flex flex-wrap gap-1 pb-2">
           {devDocs.map((category) => (
             <button
               key={category.id}

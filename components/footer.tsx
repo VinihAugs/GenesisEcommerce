@@ -1,56 +1,22 @@
 "use client"
-
-import { Zap } from "lucide-react"
+import Link from "next/link"
 import { useI18n } from "@/lib/i18n"
-
+import { Brand } from "./brand"
 export function Footer() {
   const { t } = useI18n()
-
   return (
-    <footer className="border-t border-border bg-card/50">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Zap className="h-6 w-6 text-primary" />
-              <span className="font-bold glow-text">
-                Gene<span className="text-primary">S</span>iS
-              </span>
-            </div>
-            <p className="text-sm text-muted-foreground">{t("footer.description")}</p>
-          </div>
-
-          <div>
-            <h2 className="font-semibold mb-4 text-primary">{t("footer.architecture")}</h2>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>React Server Components</li>
-              <li>Suspense Streaming</li>
-              <li>Server Actions</li>
-              <li>App Router</li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="font-semibold mb-4 text-primary">{t("footer.stack")}</h2>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Next.js 16</li>
-              <li>React 19</li>
-              <li>TypeScript</li>
-              <li>Tailwind CSS</li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="font-semibold mb-4 text-primary">{t("footer.links")}</h2>
-            <div className="flex gap-4">
-              <a href="https://github.com/VinihAugs/GenesisEcommerce">GitHub</a>
-            </div>
-          </div>
+    <footer className="store-foot">
+      <div className="shell">
+        <Brand />
+        <div className="foot-links">
+          <Link href="/products">{t("nav.products")}</Link>
+          <Link href="/favorites">{t("saved")}</Link>
+          <Link href="/orders">{t("orders")}</Link>
+          <Link href="/about">{t("nav.about")}</Link>
+          <Link href="/dev-mode">{t("nav.devMode")}</Link>
+          <a href="https://github.com/VinihAugs/GenesisEcommerce">GitHub ↗</a>
         </div>
-
-        <div className="mt-8 pt-8 border-t border-border text-center text-sm text-muted-foreground">
-          <p>{t("footer.disclaimer")}</p>
-        </div>
+        <p>{t("demoNotice")}</p>
       </div>
     </footer>
   )
